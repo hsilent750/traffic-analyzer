@@ -1,9 +1,9 @@
 # 🚦 Nairobi Traffic & Public Transport Analyzer
 
-[![CI/CD Pipeline](https://github.com/YOUR_USERNAME/traffic-analyzer/actions/workflows/ci-cd.yml/badge.svg)](https://github.com/YOUR_USERNAME/traffic-analyzer/actions/workflows/ci-cd.yml)
-[![Backend Coverage](https://codecov.io/gh/YOUR_USERNAME/traffic-analyzer/branch/main/graph/badge.svg?flag=backend)](https://codecov.io/gh/YOUR_USERNAME/traffic-analyzer)
-[![Frontend Tests](https://github.com/YOUR_USERNAME/traffic-analyzer/workflows/Frontend%20Test/badge.svg)](https://github.com/YOUR_USERNAME/traffic-analyzer/actions)
-[![Docker Build](https://github.com/YOUR_USERNAME/traffic-analyzer/workflows/Docker%20Build/badge.svg)](https://github.com/YOUR_USERNAME/traffic-analyzer/actions)
+[![CI/CD Pipeline](https://github.com/hsilent750/traffic-analyzer/actions/workflows/ci-cd.yml/badge.svg)](https://github.com/hsilent750/traffic-analyzer/actions/workflows/ci-cd.yml)
+[![Backend Coverage](https://codecov.io/gh/hsilent750/traffic-analyzer/branch/main/graph/badge.svg?flag=backend)](https://codecov.io/gh/hsilent750/traffic-analyzer)
+[![Frontend Tests](https://github.com/hsilent750/traffic-analyzer/workflows/Frontend%20Test/badge.svg)](https://github.com/hsilent750/traffic-analyzer/actions)
+[![Docker Build](https://github.com/hsilent750/traffic-analyzer/workflows/Docker%20Build/badge.svg)](https://github.com/hsilent750/traffic-analyzer/actions)
 
 > **KCA University Final Year Project** - A comprehensive full-stack web application for real-time traffic monitoring and urban mobility management in Nairobi, Kenya.
 
@@ -73,7 +73,7 @@ This enterprise-grade traffic analyzer provides real-time visibility into Nairob
 1. **Clone the repository**
 
    ```bash
-   git clone https://github.com/YOUR_USERNAME/traffic-analyzer.git
+   git clone https://github.com/hsilent750/traffic-analyzer.git
    cd traffic-analyzer
    ```
 

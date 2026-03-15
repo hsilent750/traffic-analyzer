@@ -1,0 +1,1272 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Traffic Analyzer - Test Plan</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        
+        html, body {
+            width: 100%;
+            height: 100%;
+        }
+        
+        body {
+            font-family: 'Arial', sans-serif;
+            line-height: 1.5;
+            color: #333;
+            background: #fff;
+            font-size: 11pt;
+        }
+        
+        .page {
+            /* Do not force fixed height here - allow content to flow naturally.
+               Print rules below will ensure A4 sizing when printing to PDF. */
+            page-break-after: always;
+            padding: 20mm 15mm;
+            margin: 0;
+            background: white;
+            position: relative;
+            overflow: visible;
+        }
+        
+        .page:last-child {
+            page-break-after: avoid;
+        }
+        
+        /* Cover Page */
+        .cover-page {
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            text-align: center;
+            /* background: linear-gradient(135deg, #FFF9F0 0%, #FFF3E0 100%); */
+            padding: 30mm 15mm;
+        }
+        
+        .cover-page h1 {
+            font-size: 36pt;
+            color: #FF8C00;
+            margin-bottom: 15mm;
+            font-weight: 700;
+        }
+        
+        .cover-page h2 {
+            font-size: 24pt;
+            color: #333;
+            margin-bottom: 30mm;
+            font-weight: 600;
+        }
+        
+        .cover-page .info {
+            margin-top: 0mm;
+            text-align: left;
+            font-size: 11pt;
+            line-height: 1.8;
+        }
+        
+        .cover-page .info p {
+            margin: 6pt 0;
+            font-size: 19px;
+        }
+        
+        .cover-page .info strong {
+            margin: 0 30pt;
+            color: #FF8C00;            
+            min-width: 120px;
+            display: inline-block;
+        }
+        
+        /* TOC */
+        .toc-page {
+            /* background: #f9f9f9; */
+        }
+        
+        .toc-page h1 {
+            color: #FF8C00;
+            font-size: 22pt;
+            margin-bottom: 15mm;
+            border-bottom: 2pt solid #FF8C00;
+            padding-bottom: 5mm;
+        }
+        
+        .toc-list {
+            list-style: none;
+            font-size: 10pt;
+        }
+        
+        .toc-list li {
+            margin: 4pt 0;
+            padding-left: 10pt;
+            line-height: 1.4;
+        }
+        
+        .toc-list li.main {
+            font-weight: 600;
+            color: #333;
+            margin-top: 8pt;
+        }
+        
+        .toc-list li.sub {
+            margin-left: 15pt;
+            color: #666;
+        }
+        
+        /* Content Pages */
+        h1 {
+            color: #FF8C00;
+            font-size: 18pt;
+            margin: 10mm 0 6mm 0;
+            border-bottom: 2pt solid #FF8C00;
+            padding-bottom: 4mm;
+            page-break-after: avoid;
+        }
+        
+        h2 {
+            color: #333;
+            font-size: 14pt;
+            margin: 8mm 0 4mm 0;
+            padding-left: 5mm;
+            border-left: 3pt solid #FF8C00;
+            page-break-after: avoid;
+        }
+        
+        h3 {
+            color: #555;
+            font-size: 11pt;
+            margin: 6mm 0 3mm 0;
+            page-break-after: avoid;
+        }
+        
+        p {
+            margin: 4mm 0;
+            font-size: 10pt;
+            text-align: justify;
+        }
+        
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            margin: 6mm 0;
+            font-size: 9pt;
+            page-break-inside: avoid;
+        }
+        
+        table thead {
+            background-color: #FF8C00;
+            color: white;
+        }
+        
+        table th, table td {
+            border: 0.5pt solid #e0e0e0;
+            padding: 3mm;
+            text-align: left;
+        }
+        
+        table tbody tr:nth-child(even) {
+            background-color: #f9f9f9;
+        }
+        
+        table tbody tr:hover {
+            background-color: #FFF9F0;
+        }
+        
+        .section {
+            margin: 6mm 0;
+            padding: 6mm;
+            /* background: #f5f5f5; */
+            border-left: 3pt solid #FF8C00;
+            page-break-inside: avoid;
+        }
+        
+        .test-case {
+            margin: 6mm ;
+            padding: 2mm;
+            border: 0.5pt solid #ddd;
+            border-radius: 2pt;
+            page-break-inside: avoid;
+            font-size: 9pt;
+        }
+        
+        .test-case-header {
+            background: #FFF9F0;
+            /* padding: 4mm; */
+            margin: -6mm -6mm 4mm -6mm;
+            border-radius: 2pt 2pt 0 0;
+            font-weight: 600;
+            color: #FF8C00;
+            font-size: 10pt;
+        }
+        
+        .test-field {            
+            margin: 0mm ;
+            display: flex;
+            font-size: 9pt;
+        }
+        
+        .test-label {
+            font-weight: 600;
+            width: 80pt;
+            color: #333;
+            flex-shrink: 0;
+        }
+        
+        .test-value {
+            flex: 1;
+            color: #666;
+        }
+        
+        ul, ol {
+            margin: 4mm 0 4mm 15mm;
+            font-size: 10pt;
+        }
+        
+        li {
+            margin: 2pt 0;
+            line-height: 1.3;
+        }
+        
+        .note {
+            background: #fffbea;
+            border-left: 3pt solid #ff8c00;
+            padding: 5mm;
+            margin: 6mm 0;
+            border-radius: 2pt;
+            font-size: 9pt;
+            page-break-inside: avoid;
+        }
+        
+        .note strong {
+            color: #FF8C00;
+        }
+        
+        .footer {
+            margin-top: 12mm;
+            text-align: center;
+            border-top: 0.5pt solid #ddd;
+            padding-top: 5mm;
+            color: #999;
+            font-size: 8pt;
+        }
+        
+        @media print {
+            /* Avoid forcing every element to avoid breaks - that can create many empty pages.
+               Allow natural breaks, but prevent splitting of key blocks. */
+
+            html, body {
+                width: 210mm;
+                height: auto;
+                margin: 0;
+                padding: 0;
+            }
+
+            .page {
+                width: 210mm;
+                min-height: 297mm;
+                margin: 0;
+                padding: 20mm 15mm;
+                page-break-after: always;
+                page-break-before: auto;
+            }
+
+            .page:last-child {
+                page-break-after: avoid;
+            }
+
+            h1, h2, h3 {
+                page-break-after: avoid;
+            }
+
+            /* Prevent large blocks from splitting across pages */
+            table, .section, .test-case, .note {
+                page-break-inside: avoid;
+            }
+        }
+    </style>
+</head>
+<body>
+    <!-- COVER PAGE -->
+    <div class="page cover-page">
+        <h1>Web-Based Traffic and Public Transport Analyzer</h1>
+        <h2>Test Plan</h2>
+        <div class="info">
+            <p><strong>Student:</strong>Teddy Brandon Omondi</p>
+            <p><strong>Registration No:</strong>22/05645</p>
+            <p><strong>Course:</strong> BSc Information Technology</p>
+            <p><strong>Unit:</strong>  BIT 04205: Final Year Project II</p>
+            <p><strong>Supervisor:</strong> Purity Mureithi</p>
+            <p><strong>Version:</strong> 1.0</p>
+        </div>
+    </div>
+
+    <!-- TABLE OF CONTENTS -->
+    <div class="page toc-page">
+        <h1>Table of Contents</h1>
+        <ul class="toc-list">
+            <li class="main"><a href="#introduction">1. Introduction</a></li>
+            <li class="sub"><a href="#purpose">1.1 Purpose</a></li>
+            <li class="sub"><a href="#scope">1.2 Scope</a></li>
+            
+            <li class="main"><a href="#test-environment">2. Test Environment</a></li>
+            <li class="sub"><a href="#hardware">2.1 Hardware Requirements</a></li>
+            <li class="sub"><a href="#software">2.2 Software Requirements</a></li>
+            <li class="sub"><a href="#network">2.3 Network Configuration</a></li>
+            
+            <li class="main"><a href="#test-strategy">3. Test Strategy</a></li>
+            <li class="sub"><a href="#approach">3.1 Testing Approach</a></li>
+            <li class="sub"><a href="#test-types">3.2 Test Types</a></li>
+            <li class="sub"><a href="#passfail">3.3 Pass/Fail Criteria</a></li>
+            
+            <li class="main"><a href="#auth">4. Authentication & Authorization</a></li>
+            <li class="sub"><a href="#reg-tests">4.1 User Registration Tests</a></li>
+            <li class="sub"><a href="#login-tests">4.2 User Login Tests</a></li>
+            <li class="sub"><a href="#rbac-tests">4.3 Role-Based Access Tests</a></li>
+            
+            <li class="main"><a href="#dashboard">5. Dashboard Functionality</a></li>
+            <li class="sub"><a href="#access-nav">5.1 Access & Navigation</a></li>
+            <li class="sub"><a href="#kpi">5.2 KPI Display</a></li>
+            <li class="sub"><a href="#kpi">5.3 Responsive Design</a></li>
+            
+            <li class="main"><a href="#admin">6. Admin Panel</a></li>
+            <li class="sub"><a href="#user-management">6.1 User Management</a></li>
+            <li class="sub"><a href="#role-assignment">6.2 Role Assignment</a></li>
+            
+            <li class="main"><a href="#api">7. API Testing</a></li>
+            <li class="sub"><a href="#rest-tests">7.1 REST Endpoint Tests</a></li>
+            <li class="sub"><a href="#error-handling">7.2 Error Handling</a></li>
+            
+            <li class="main"><a href="#performance">8. Performance & Security</a></li>
+            <li class="sub"><a href="#load-testing">8.1 Load Testing</a></li>
+            <li class="sub"><a href="#security-testing">8.2 Security Testing</a></li>
+            
+            <li class="main"><a href="#schedule">9. Test Schedule & Resources</a></li>
+            <li class="main"><a href="#appendices">10. Appendices</a></li>
+        </ul>
+    </div>
+
+    <!-- 1. INTRODUCTION -->
+    <div class="page">
+        <h1 id="introduction">1. Introduction</h1>
+        
+        <h2 id="purpose">1.1 Purpose</h2>
+        <p>This Test Plan document outlines the comprehensive testing strategy for the Traffic Analyzer system. It defines the scope, approach, test methodologies, and resources required to validate that the system meets all functional and non-functional requirements before production deployment.</p>
+        
+        <h2 id="scope">1.2 Scope</h2>
+        <p>The Traffic Analyzer system consists of the following components:</p>
+        <ul>
+            <li><strong>Frontend:</strong> React-based web application with responsive design</li>
+            <li><strong>Backend:</strong> FastAPI REST API with MongoDB database</li>
+            <li><strong>Authentication:</strong> JWT-based token authentication</li>
+            <li><strong>Authorization:</strong> Role-Based Access Control (RBAC)</li>
+        </ul>
+        
+        <div class="section">
+            <h3>System Features to Test</h3>
+            <ul>
+                <li>User Registration & Login</li>
+                <li>Role-Based Access Control (Admin, Operator, Analyst, Public)</li>
+                <li>Dashboard KPI Visualization</li>
+                <li>Admin User Management</li>
+                <li>Role Assignment & Modification</li>
+                <li>Responsive UI Across Devices</li>
+                <li>Data Persistence & Validation</li>
+                <li>Error Handling & Recovery</li>
+            </ul>
+        </div>
+
+        <!-- <div class="footer">
+            <p>Traffic Analyzer - Test Plan | Document ID: TA-TP-001 | Page 3</p>
+        </div> -->
+    </div>
+
+    <!-- 2. TEST ENVIRONMENT -->
+    <div class="page">
+        <h1 id="test-environment">2. Test Environment</h1>
+        
+        <h2 id="hardware">2.1 Hardware Requirements</h2>
+        <table>
+            <thead>
+                <tr>
+                    <th>Component</th>
+                    <th>Specification</th>
+                </tr>
+            </thead>
+            <tbody>
+                <tr>
+                    <td>Processor</td>
+                    <td>Intel i5 or equivalent</td>
+                </tr>
+                <tr>
+                    <td>RAM</td>
+                    <td>8GB minimum, 16GB recommended</td>
+                </tr>
+                <tr>
+                    <td>Storage</td>
+                    <td>20GB free space</td>
+                </tr>
+                <tr>
+                    <td>Network</td>
+                    <td>100 Mbps minimum connection</td>
+                </tr>
+            </tbody>
+        </table>
+        
+        <h2 id="software">2.2 Software Requirements</h2>
+        <table>
+            <thead>
+                <tr>
+                    <th>Component</th>
+                    <th>Version</th>
+                    <th>Purpose</th>
+                </tr>
+            </thead>
+            <tbody>
+                <tr>
+                    <td>Python</td>
+                    <td>3.9+</td>
+                    <td>Backend Runtime</td>
+                </tr>
+                <tr>
+                    <td>Node.js</td>
+                    <td>16.0+</td>
+                    <td>Frontend Build & Dev Server</td>
+                </tr>
+                <tr>
+                    <td>MongoDB</td>
+                    <td>4.4+</td>
+                    <td>Database</td>
+                </tr>
+                <tr>
+                    <td>FastAPI</td>
+                    <td>Latest</td>
+                    <td>Backend Framework</td>
+                </tr>
+                <tr>
+                    <td>React</td>
+                    <td>18.0+</td>
+                    <td>Frontend Framework</td>
+                </tr>
+                <tr>
+                    <td>Chrome/Firefox</td>
+                    <td>Latest</td>
+                    <td>Browser Testing</td>
+                </tr>
+            </tbody>
+        </table>
+        
+        <h2 id="network">2.3 Network Configuration</h2>
+        <ul>
+            <li><strong>Backend URL:</strong> http://localhost:8000</li>
+            <li><strong>Frontend URL:</strong> http://localhost:5173</li>
+            <li><strong>Database:</strong> MongoDB local instance</li>
+            <li><strong>CORS Policy:</strong> Accept requests from http://localhost:5173</li>
+        </ul>
+
+        <!-- <div class="footer">
+            <p>Traffic Analyzer - Test Plan | Document ID: TA-TP-001 | Page 4</p>
+        </div> -->
+    </div>
+
+    <!-- 3. TEST STRATEGY -->
+    <div class="page">
+        <h1 id="test-strategy">3. Test Strategy</h1>
+        
+        <h2 id="approach">3.1 Testing Approach</h2>
+        <p>The testing approach will follow a hierarchical strategy:</p>
+        <ol>
+            <li><strong>Unit Testing:</strong> Individual function/component testing</li>
+            <li><strong>Integration Testing:</strong> Frontend-Backend API integration</li>
+            <li><strong>Functional Testing:</strong> Complete feature workflows</li>
+            <li><strong>Regression Testing:</strong> Ensure fixes don't break existing features</li>
+            <li><strong>Performance Testing:</strong> Load and stress testing</li>
+            <li><strong>Security Testing:</strong> Authentication & authorization validation</li>
+            <li><strong>Usability Testing:</strong> Responsive design & UI/UX</li>
+        </ol>
+        
+        <h2 id="test-types">3.2 Test Types</h2>
+        <table>
+            <thead>
+                <tr>
+                    <th>Test Type</th>
+                    <th>Description</th>
+                    <th>Tools</th>
+                </tr>
+            </thead>
+            <tbody>
+                <tr>
+                    <td>Functional</td>
+                    <td>Verify features work as designed</td>
+                    <td>Manual + Selenium</td>
+                </tr>
+                <tr>
+                    <td>API</td>
+                    <td>REST endpoint validation</td>
+                    <td>Postman, curl</td>
+                </tr>
+                <tr>
+                    <td>UI</td>
+                    <td>Component rendering & interaction</td>
+                    <td>Chrome DevTools, Manual</td>
+                </tr>
+                <tr>
+                    <td>Performance</td>
+                    <td>Load times & responsiveness</td>
+                    <td>Lighthouse, JMeter</td>
+                </tr>
+                <tr>
+                    <td>Security</td>
+                    <td>Authentication & data protection</td>
+                    <td>Manual, OWASP ZAP</td>
+                </tr>
+            </tbody>
+        </table>
+        
+        <h2 id="passfail">3.3 Pass/Fail Criteria</h2>
+        <div class="section">
+            <h3>Test Case Pass Criteria:</h3>
+            <ul>
+                <li>Expected result matches actual result</li>
+                <li>No error messages or console errors</li>
+                <li>Data is correctly persisted</li>
+                <li>Response time within acceptable limits (&lt;2 seconds)</li>
+                <li>UI renders correctly across all tested devices</li>
+            </ul>
+        </div>
+
+        <!-- <div class="footer">
+            <p>Traffic Analyzer - Test Plan | Document ID: TA-TP-001 | Page 5</p>
+        </div> -->
+    </div>
+
+    <!-- 4. AUTHENTICATION & AUTHORIZATION -->
+    <div class="page">
+        <h1 id="auth">4. Authentication & Authorization Testing</h1>
+        
+        <h2 id="reg-tests">4.1 User Registration Tests</h2>
+        
+        <div class="test-case">
+            <div class="test-case-header">TC-AUTH-001: Valid User Registration</div>
+            <div class="test-field">
+                <div class="test-label">Objective:</div>
+                <div class="test-value">Verify user can successfully register with valid credentials</div>
+            </div>
+            <div class="test-field">
+                <div class="test-label">Precondition:</div>
+                <div class="test-value">User is on registration page</div>
+            </div>
+            <div class="test-field">
+                <div class="test-label">Steps:</div>
+                <div class="test-value">
+                    <ol>
+                        <li>Enter valid email (new user)</li>
+                        <li>Enter valid password (min 8 chars)</li>
+                        <li>Click Register button</li>
+                    </ol>
+                </div>
+            </div>
+            <div class="test-field">
+                <div class="test-label">Expected:</div>
+                <div class="test-value">User created successfully, redirected to login page, success message displayed</div>
+            </div>
+            <div class="test-field">
+                <div class="test-label">Status:</div>
+                <div class="test-value">Pass/Fail</div>
+            </div>
+        </div>
+
+        <div class="test-case">
+            <div class="test-case-header">TC-AUTH-002: Duplicate Email Registration</div>
+            <div class="test-field">
+                <div class="test-label">Objective:</div>
+                <div class="test-value">Verify system prevents duplicate email registration</div>
+            </div>
+            <div class="test-field">
+                <div class="test-label">Steps:</div>
+                <div class="test-value">
+                    <ol>
+                        <li>Attempt to register with existing email</li>
+                        <li>Click Register button</li>
+                    </ol>
+                </div>
+            </div>
+            <div class="test-field">
+                <div class="test-label">Expected:</div>
+                <div class="test-value">Error message displayed: "Email already registered"</div>
+            </div>
+            <div class="test-field">
+                <div class="test-label">Status:</div>
+                <div class="test-value">Pass/Fail</div>
+            </div>
+        </div>
+
+        <div class="test-case">
+            <div class="test-case-header">TC-AUTH-003: Invalid Email Format</div>
+            <div class="test-field">
+                <div class="test-label">Objective:</div>
+                <div class="test-value">Verify system validates email format</div>
+            </div>
+            <div class="test-field">
+                <div class="test-label">Steps:</div>
+                <div class="test-value">
+                    <ol>
+                        <li>Enter invalid email (e.g., "notanemail")</li>
+                        <li>Click Register</li>
+                    </ol>
+                </div>
+            </div>
+            <div class="test-field">
+                <div class="test-label">Expected:</div>
+                <div class="test-value">Error: "Invalid email format"</div>
+            </div>
+            <div class="test-field">
+                <div class="test-label">Status:</div>
+                <div class="test-value">Pass/Fail</div>
+            </div>
+        </div>
+
+        <h2 id="login-tests">4.2 User Login Tests</h2>
+        
+        <div class="test-case">
+            <div class="test-case-header">TC-AUTH-004: Successful Login</div>
+            <div class="test-field">
+                <div class="test-label">Objective:</div>
+                <div class="test-value">Verify user can login with correct credentials</div>
+            </div>
+            <div class="test-field">
+                <div class="test-label">Steps:</div>
+                <div class="test-value">
+                    <ol>
+                        <li>Enter valid email</li>
+                        <li>Enter correct password</li>
+                        <li>Click Login</li>
+                    </ol>
+                </div>
+            </div>
+            <div class="test-field">
+                <div class="test-label">Expected:</div>
+                <div class="test-value">JWT token returned, stored in localStorage, redirected to dashboard</div>
+            </div>
+            <div class="test-field">
+                <div class="test-label">Status:</div>
+                <div class="test-value">Pass/Fail</div>
+            </div>
+        </div>
+
+        <h2 id="rbac-tests">4.3 Role-Based Access Tests</h2>
+        <p>Verify that role-based access control (RBAC) is enforced across the application: UI elements, API endpoints, and admin-only pages should be restricted based on user role.</p>
+
+        <!-- <div class="footer">
+            <p>Traffic Analyzer - Test Plan | Document ID: TA-TP-001 | Page 6</p>
+        </div> -->
+    </div>
+
+    <!-- 5. DASHBOARD TESTING -->
+    <div class="page">
+        <h1 id="dashboard">5. Dashboard Functionality Testing</h1>
+        
+        <h2 id="access-nav">5.1 Access & Navigation</h2>
+        
+        <div class="test-case">
+            <div class="test-case-header">TC-DASH-001: Protected Route Access</div>
+            <div class="test-field">
+                <div class="test-label">Objective:</div>
+                <div class="test-value">Verify dashboard requires authentication</div>
+            </div>
+            <div class="test-field">
+                <div class="test-label">Steps:</div>
+                <div class="test-value">
+                    <ol>
+                        <li>Navigate to /dashboard without token</li>
+                    </ol>
+                </div>
+            </div>
+            <div class="test-field">
+                <div class="test-label">Expected:</div>
+                <div class="test-value">Redirected to login page</div>
+            </div>
+            <div class="test-field">
+                <div class="test-label">Status:</div>
+                <div class="test-value">Pass/Fail</div>
+            </div>
+        </div>
+
+        <div class="test-case">
+            <div class="test-case-header">TC-DASH-002: Dashboard Display</div>
+            <div class="test-field">
+                <div class="test-label">Objective:</div>
+                <div class="test-value">Verify dashboard loads with all components</div>
+            </div>
+            <div class="test-field">
+                <div class="test-label">Steps:</div>
+                <div class="test-value">
+                    <ol>
+                        <li>Login with valid credentials</li>
+                        <li>Verify dashboard loads</li>
+                    </ol>
+                </div>
+            </div>
+            <div class="test-field">
+                <div class="test-label">Expected:</div>
+                <div class="test-value">Header, sidebar, KPI cards, and logout button visible</div>
+            </div>
+            <div class="test-field">
+                <div class="test-label">Status:</div>
+                <div class="test-value">Pass/Fail</div>
+            </div>
+        </div>
+
+        <h2 id="kpi">5.2 KPI Display</h2>
+        
+        <div class="test-case">
+            <div class="test-case-header">TC-DASH-003: Desktop Layout (1920x1080)</div>
+            <div class="test-field">
+                <div class="test-label">Objective:</div>
+                <div class="test-value">Verify layout is correct on desktop</div>
+            </div>
+            <div class="test-field">
+                <div class="test-label">Steps:</div>
+                <div class="test-value">
+                    <ol>
+                        <li>Set viewport to 1920x1080</li>
+                        <li>Verify KPI grid displays 4 columns</li>
+                    </ol>
+                </div>
+            </div>
+            <div class="test-field">
+                <div class="test-label">Expected:</div>
+                <div class="test-value">All elements properly aligned, no overflow, sidebar visible</div>
+            </div>
+            <div class="test-field">
+                <div class="test-label">Status:</div>
+                <div class="test-value">Pass/Fail</div>
+            </div>
+        </div>
+
+        <div class="test-case">
+            <div class="test-case-header">TC-DASH-004: Tablet Layout (768x1024)</div>
+            <div class="test-field">
+                <div class="test-label">Objective:</div>
+                <div class="test-value">Verify layout is responsive on tablet</div>
+            </div>
+            <div class="test-field">
+                <div class="test-label">Steps:</div>
+                <div class="test-value">
+                    <ol>
+                        <li>Set viewport to 768x1024</li>
+                        <li>Verify KPI grid displays 2 columns</li>
+                    </ol>
+                </div>
+            </div>
+            <div class="test-field">
+                <div class="test-label">Expected:</div>
+                <div class="test-value">KPI cards resized, sidebar becomes horizontal nav, no layout breaks</div>
+            </div>
+            <div class="test-field">
+                <div class="test-label">Status:</div>
+                <div class="test-value">Pass/Fail</div>
+            </div>
+        </div>
+
+        <!-- <div class="footer">
+            <p>Traffic Analyzer - Test Plan | Document ID: TA-TP-001 | Page 7</p>
+        </div> -->
+    </div>
+
+    <!-- 6. ADMIN PANEL TESTING -->
+    <div class="page">
+        <h1 id="admin">6. Admin Panel Testing</h1>
+        
+        <h2 id="user-management">6.1 User Management</h2>
+        
+        <div class="test-case">
+            <div class="test-case-header">TC-ADMIN-001: View User List (Admin Only)</div>
+            <div class="test-field">
+                <div class="test-label">Objective:</div>
+                <div class="test-value">Verify only admins can access user list</div>
+            </div>
+            <div class="test-field">
+                <div class="test-label">Steps:</div>
+                <div class="test-value">
+                    <ol>
+                        <li>Login as admin user</li>
+                        <li>Navigate to /admin</li>
+                        <li>Verify user table loads</li>
+                    </ol>
+                </div>
+            </div>
+            <div class="test-field">
+                <div class="test-label">Expected:</div>
+                <div class="test-value">User table displays all registered users with email and current role</div>
+            </div>
+            <div class="test-field">
+                <div class="test-label">Status:</div>
+                <div class="test-value">Pass/Fail</div>
+            </div>
+        </div>
+
+        <div class="test-case">
+            <div class="test-case-header">TC-ADMIN-002: Non-Admin Access Denied</div>
+            <div class="test-field">
+                <div class="test-label">Objective:</div>
+                <div class="test-value">Verify non-admin users cannot access admin panel</div>
+            </div>
+            <div class="test-field">
+                <div class="test-label">Steps:</div>
+                <div class="test-value">
+                    <ol>
+                        <li>Login as public/analyst user</li>
+                        <li>Navigate to /admin</li>
+                    </ol>
+                </div>
+            </div>
+            <div class="test-field">
+                <div class="test-label">Expected:</div>
+                <div class="test-value">Redirected to dashboard, access denied message shown</div>
+            </div>
+            <div class="test-field">
+                <div class="test-label">Status:</div>
+                <div class="test-value">Pass/Fail</div>
+            </div>
+        </div>
+
+        <h2 id="role-assignment">6.2 Role Assignment</h2>
+        
+        <div class="test-case">
+            <div class="test-case-header">TC-ADMIN-003: Change User Role</div>
+            <div class="test-field">
+                <div class="test-label">Objective:</div>
+                <div class="test-value">Verify admin can change user roles</div>
+            </div>
+            <div class="test-field">
+                <div class="test-label">Steps:</div>
+                <div class="test-value">
+                    <ol>
+                        <li>Login as admin</li>
+                        <li>Navigate to admin panel</li>
+                        <li>Select user from list</li>
+                        <li>Change role from "public" to "operator"</li>
+                        <li>Confirm change</li>
+                    </ol>
+                </div>
+            </div>
+            <div class="test-field">
+                <div class="test-label">Expected:</div>
+                <div class="test-value">Role updated successfully, table reflects change immediately</div>
+            </div>
+            <div class="test-field">
+                <div class="test-label">Status:</div>
+                <div class="test-value">Pass/Fail</div>
+            </div>
+        </div>
+
+        <div class="test-case">
+            <div class="test-case-header">TC-ADMIN-004: Role Persistence</div>
+            <div class="test-field">
+                <div class="test-label">Objective:</div>
+                <div class="test-value">Verify role changes persist in database</div>
+            </div>
+            <div class="test-field">
+                <div class="test-label">Steps:</div>
+                <div class="test-value">
+                    <ol>
+                        <li>Change user role to "analyst"</li>
+                        <li>Logout and refresh page</li>
+                        <li>Check if role change is still there</li>
+                    </ol>
+                </div>
+            </div>
+            <div class="test-field">
+                <div class="test-label">Expected:</div>
+                <div class="test-value">Role change persists, data correctly stored in MongoDB</div>
+            </div>
+            <div class="test-field">
+                <div class="test-label">Status:</div>
+                <div class="test-value">Pass/Fail</div>
+            </div>
+        </div>
+
+        <!-- <div class="footer">
+            <p>Traffic Analyzer - Test Plan | Document ID: TA-TP-001 | Page 8</p>
+        </div> -->
+    </div>
+
+    <!-- 7. API TESTING -->
+    <div class="page">
+        <h1 id="api">7. API Testing</h1>
+        
+        <h2 id="rest-tests">7.1 REST Endpoint Tests</h2>
+        
+        <table>
+            <thead>
+                <tr>
+                    <th>Test ID</th>
+                    <th>Endpoint</th>
+                    <th>Method</th>
+                    <th>Expected Status</th>
+                </tr>
+            </thead>
+            <tbody>
+                <tr>
+                    <td>TC-API-001</td>
+                    <td>/users/register</td>
+                    <td>POST</td>
+                    <td>200 (Success) / 409 (Conflict)</td>
+                </tr>
+                <tr>
+                    <td>TC-API-002</td>
+                    <td>/users/login</td>
+                    <td>POST</td>
+                    <td>200 (Success) / 401 (Unauthorized)</td>
+                </tr>
+                <tr>
+                    <td>TC-API-003</td>
+                    <td>/users/me</td>
+                    <td>GET</td>
+                    <td>200 (Success) / 401 (No Token)</td>
+                </tr>
+                <tr>
+                    <td>TC-API-004</td>
+                    <td>/users (Admin)</td>
+                    <td>GET</td>
+                    <td>200 (Admin) / 403 (Not Admin)</td>
+                </tr>
+                <tr>
+                    <td>TC-API-005</td>
+                    <td>/users/{user_id}/role</td>
+                    <td>POST</td>
+                    <td>200 (Success) / 403 (Not Admin)</td>
+                </tr>
+            </tbody>
+        </table>
+        
+        <h2 id="error-handling">7.2 Error Handling</h2>
+        
+        <div class="test-case">
+            <div class="test-case-header">TC-API-006: Invalid Token</div>
+            <div class="test-field">
+                <div class="test-label">Objective:</div>
+                <div class="test-value">Verify API rejects invalid tokens</div>
+            </div>
+            <div class="test-field">
+                <div class="test-label">Steps:</div>
+                <div class="test-value">
+                    <ol>
+                        <li>Make request with invalid/expired token</li>
+                    </ol>
+                </div>
+            </div>
+            <div class="test-field">
+                <div class="test-label">Expected:</div>
+                <div class="test-value">HTTP 401: "Invalid or expired token"</div>
+            </div>
+            <div class="test-field">
+                <div class="test-label">Status:</div>
+                <div class="test-value">Pass/Fail</div>
+            </div>
+        </div>
+
+        <div class="test-case">
+            <div class="test-case-header">TC-API-007: Missing Required Fields</div>
+            <div class="test-field">
+                <div class="test-label">Objective:</div>
+                <div class="test-value">Verify API validates required fields</div>
+            </div>
+            <div class="test-field">
+                <div class="test-label">Steps:</div>
+                <div class="test-value">
+                    <ol>
+                        <li>POST to /users/register with missing email</li>
+                    </ol>
+                </div>
+            </div>
+            <div class="test-field">
+                <div class="test-label">Expected:</div>
+                <div class="test-value">HTTP 422: "Validation error" with field details</div>
+            </div>
+            <div class="test-field">
+                <div class="test-label">Status:</div>
+                <div class="test-value">Pass/Fail</div>
+            </div>
+        </div>
+
+        <!-- <div class="footer">
+            <p>Traffic Analyzer - Test Plan | Document ID: TA-TP-001 | Page 9</p>
+        </div> -->
+    </div>
+
+    <!-- 8. PERFORMANCE & SECURITY -->
+    <div class="page">
+        <h1 id="performance">8. Performance & Security Testing</h1>
+        
+        <h2 id="load-testing">8.1 Load Testing</h2>
+        
+        <div class="section">
+            <h3>Performance Benchmarks</h3>
+            <table>
+                <thead>
+                    <tr>
+                        <th>Metric</th>
+                        <th>Target</th>
+                        <th>Acceptable Range</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <tr>
+                        <td>Page Load Time</td>
+                        <td>&lt;2 seconds</td>
+                        <td>1.5 - 3 seconds</td>
+                    </tr>
+                    <tr>
+                        <td>API Response Time</td>
+                        <td>&lt;500ms</td>
+                        <td>400 - 800ms</td>
+                    </tr>
+                    <tr>
+                        <td>Concurrent Users</td>
+                        <td>100+</td>
+                        <td>Without degradation</td>
+                    </tr>
+                    <tr>
+                        <td>Database Query</td>
+                        <td>&lt;100ms</td>
+                        <td>Avg response time</td>
+                    </tr>
+                </tbody>
+            </table>
+        </div>
+
+        <h2 id="security-testing">8.2 Security Testing</h2>
+        
+        <div class="test-case">
+            <div class="test-case-header">TC-SEC-001: Password Hashing</div>
+            <div class="test-field">
+                <div class="test-label">Objective:</div>
+                <div class="test-value">Verify passwords are hashed, not stored in plain text</div>
+            </div>
+            <div class="test-field">
+                <div class="test-label">Steps:</div>
+                <div class="test-value">
+                    <ol>
+                        <li>Register new user</li>
+                        <li>Check MongoDB database directly</li>
+                        <li>Verify password field contains hash, not plain text</li>
+                    </ol>
+                </div>
+            </div>
+            <div class="test-field">
+                <div class="test-label">Expected:</div>
+                <div class="test-value">Password stored as bcrypt hash</div>
+            </div>
+            <div class="test-field">
+                <div class="test-label">Status:</div>
+                <div class="test-value">Pass/Fail</div>
+            </div>
+        </div>
+
+        <div class="test-case">
+            <div class="test-case-header">TC-SEC-002: CORS Protection</div>
+            <div class="test-field">
+                <div class="test-label">Objective:</div>
+                <div class="test-value">Verify CORS is properly configured</div>
+            </div>
+            <div class="test-field">
+                <div class="test-label">Steps:</div>
+                <div class="test-value">
+                    <ol>
+                        <li>Make request from different origin</li>
+                        <li>Check response headers</li>
+                    </ol>
+                </div>
+            </div>
+            <div class="test-field">
+                <div class="test-label">Expected:</div>
+                <div class="test-value">Only localhost:5173 allowed, other origins rejected</div>
+            </div>
+            <div class="test-field">
+                <div class="test-label">Status:</div>
+                <div class="test-value">Pass/Fail</div>
+            </div>
+        </div>
+
+        <div class="test-case">
+            <div class="test-case-header">TC-SEC-003: SQL Injection Prevention</div>
+            <div class="test-field">
+                <div class="test-label">Objective:</div>
+                <div class="test-value">Verify system is protected against injection attacks</div>
+            </div>
+            <div class="test-field">
+                <div class="test-label">Steps:</div>
+                <div class="test-value">
+                    <ol>
+                        <li>Attempt to register with email: "test@example.com' OR '1'='1"</li>
+                        <li>Attempt MongoDB injection in role change</li>
+                    </ol>
+                </div>
+            </div>
+            <div class="test-field">
+                <div class="test-label">Expected:</div>
+                <div class="test-value">Injection attempts fail, invalid data rejected</div>
+            </div>
+            <div class="test-field">
+                <div class="test-label">Status:</div>
+                <div class="test-value">Pass/Fail</div>
+            </div>
+        </div>
+
+        <!-- <div class="footer">
+            <p>Traffic Analyzer - Test Plan | Document ID: TA-TP-001 | Page 10</p>
+        </div> -->
+    </div>
+
+    <!-- 9. TEST SCHEDULE & RESOURCES -->
+    <div class="page">
+        <h1 id="schedule">9. Test Schedule & Resources</h1>
+        
+        <h2>9.1 Test Schedule</h2>
+        <table>
+            <thead>
+                <tr>
+                    <th>Phase</th>
+                    <th>Duration</th>
+                    <th>Start Date</th>
+                    <th>End Date</th>
+                </tr>
+            </thead>
+            <tbody>
+                <tr>
+                    <td>Unit Testing</td>
+                    <td>3 days</td>
+                    <td>Feb 12, 2026</td>
+                    <td>Feb 14, 2026</td>
+                </tr>
+                <tr>
+                    <td>Integration Testing</td>
+                    <td>3 days</td>
+                    <td>Feb 15, 2026</td>
+                    <td>Feb 17, 2026</td>
+                </tr>
+                <tr>
+                    <td>Functional Testing</td>
+                    <td>4 days</td>
+                    <td>Feb 18, 2026</td>
+                    <td>Feb 21, 2026</td>
+                </tr>
+                <tr>
+                    <td>Performance Testing</td>
+                    <td>2 days</td>
+                    <td>Feb 22, 2026</td>
+                    <td>Feb 23, 2026</td>
+                </tr>
+                <tr>
+                    <td>Security Testing</td>
+                    <td>2 days</td>
+                    <td>Feb 24, 2026</td>
+                    <td>Feb 25, 2026</td>
+                </tr>
+                <tr>
+                    <td>UAT Preparation</td>
+                    <td>1 day</td>
+                    <td>Feb 26, 2026</td>
+                    <td>Feb 26, 2026</td>
+                </tr>
+            </tbody>
+        </table>
+        
+        <h2>9.2 Test Resources</h2>
+        <ul>
+            <li><strong>QA Lead:</strong> 1 person (Full-time)</li>
+            <li><strong>QA Testers:</strong> 2 people (Full-time)</li>
+            <li><strong>Test Automation Engineer:</strong> 1 person (Part-time)</li>
+            <li><strong>Development Support:</strong> 1 backend + 1 frontend dev (On-call)</li>
+        </ul>
+        
+        <h2>9.3 Testing Tools</h2>
+        <ul>
+            <li><strong>Manual Testing:</strong> Chrome DevTools, Browser testing</li>
+            <li><strong>API Testing:</strong> Postman, curl</li>
+            <li><strong>Automation:</strong> Selenium, Jest (if applicable)</li>
+            <li><strong>Performance:</strong> Lighthouse, Chrome DevTools</li>
+            <li><strong>Security:</strong> OWASP ZAP, Manual inspection</li>
+            <li><strong>Defect Tracking:</strong> GitHub Issues</li>
+        </ul>
+
+        <!-- <div class="footer">
+            <p>Traffic Analyzer - Test Plan | Document ID: TA-TP-001 | Page 11</p>
+        </div> -->
+    </div>
+
+    <!-- 10. APPENDICES -->
+    <div class="page">
+        <h1 id="appendices">10. Appendices</h1>
+        
+        <h2>A. Test Data</h2>
+        <h3>Test Users</h3>
+        <table>
+            <thead>
+                <tr>
+                    <th>Email</th>
+                    <th>Password</th>
+                    <th>Role</th>
+                    <th>Purpose</th>
+                </tr>
+            </thead>
+            <tbody>
+                <tr>
+                    <td>admin@traffic.test</td>
+                    <td>TestAdmin123!</td>
+                    <td>Admin</td>
+                    <td>Admin testing</td>
+                </tr>
+                <tr>
+                    <td>operator@traffic.test</td>
+                    <td>TestOperator123!</td>
+                    <td>Operator</td>
+                    <td>Operator features</td>
+                </tr>
+                <tr>
+                    <td>analyst@traffic.test</td>
+                    <td>TestAnalyst123!</td>
+                    <td>Analyst</td>
+                    <td>Analyst features</td>
+                </tr>
+                <tr>
+                    <td>public@traffic.test</td>
+                    <td>TestPublic123!</td>
+                    <td>Public</td>
+                    <td>Public user testing</td>
+                </tr>
+            </tbody>
+        </table>
+        
+        <h2>B. Known Issues & Limitations</h2>
+        <ul>
+            <li>Browser compatibility: Only Chrome and Firefox fully tested</li>
+            <li>Mobile testing: Limited to tablet size (768px minimum)</li>
+            <li>Load testing: Max 100 concurrent users (hardware limitation)</li>
+            <li>Database: MongoDB local instance (not production)</li>
+        </ul>
+        
+        <!-- <h2>C. Sign-Off</h2>
+        <div style="margin-top: 40px;">
+            <p><strong>QA Lead:</strong> _________________________ Date: _______</p>
+            <p style="margin-top: 20px;"><strong>Project Manager:</strong> _________________________ Date: _______</p>
+            <p style="margin-top: 20px;"><strong>Development Lead:</strong> _________________________ Date: _______</p>
+        </div> -->
+        
+        <!-- <div class="note">
+            <strong>Document Status:</strong> This is a draft document. Final approval from stakeholders is required before implementation begins.
+        </div> -->
+
+        <!-- <div class="footer">
+            <p>Traffic Analyzer - Test Plan | Document ID: TA-TP-001 | Page 12</p>
+        </div> -->
+    </div>
+
+</body>
+</html>

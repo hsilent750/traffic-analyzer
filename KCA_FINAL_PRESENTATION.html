@@ -1,0 +1,1381 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>
+      Nairobi Traffic Analyzer - KCA Final Year Project Presentation
+    </title>
+    <link
+      href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap"
+      rel="stylesheet"
+    />
+    <style>
+      * {
+        margin: 0;
+        padding: 0;
+        box-sizing: border-box;
+      }
+
+      body {
+        font-family: 'Arial', sans-serif;
+        background: #ffffff;
+        color: #000000;
+        overflow-y: auto;
+        overflow-x: hidden;
+        scroll-behavior: smooth;
+      }
+
+      .presentation {
+        width: 100vw;
+        min-height: 100vh;
+        position: relative;
+      }
+
+      .slide {
+        position: relative;
+        width: 100%;
+        min-height: 100vh;
+        display: block;
+        background: #ffffff;
+        padding: 60px;
+        box-sizing: border-box;
+        border-bottom: 1px solid #ddd;
+      }
+
+      /* Alternating slide backgrounds for better visual separation */
+      .slide:nth-child(odd) {
+        background: #f8f9fa;
+      }
+
+      .slide:nth-child(even) {
+        background: #ffffff;
+      }
+
+      .slide-content {
+        max-width: 1200px;
+        margin: 0 auto;
+        height: 100%;
+        display: flex;
+        flex-direction: column;
+        justify-content: center;
+      }
+
+      .title-slide {
+        text-align: center;
+        background: #ffffff !important;
+        border: 2px solid #007bff;
+        border-radius: 10px;
+        margin: 20px;
+      }
+
+      .title-slide h1 {
+        font-size: 3.5rem;
+        margin-bottom: 1rem;
+        color: #007bff;
+      }
+
+      .subtitle {
+        font-size: 1.8rem;
+        opacity: 0.9;
+        margin-bottom: 2rem;
+        color: #333;
+      }
+
+      .project-info {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+        gap: 2rem;
+        margin-top: 3rem;
+      }
+
+      .info-card {
+        background: #f8f9fa;
+        padding: 1.5rem;
+        border-radius: 10px;
+        border: 1px solid #dee2e6;
+      }
+
+      .info-card h3 {
+        color: #007bff;
+        margin-bottom: 0.5rem;
+      }
+
+      .content-slide h2 {
+        font-size: 2.5rem;
+        margin-bottom: 2rem;
+        color: #007bff;
+        border-bottom: 3px solid #007bff;
+        padding-bottom: 0.5rem;
+      }
+
+      .content-grid {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+        gap: 2rem;
+        margin: 2rem 0;
+      }
+
+      .content-card {
+        background: #f8f9fa;
+        padding: 2rem;
+        border-radius: 15px;
+        border: 1px solid #dee2e6;
+      }
+
+      .content-card h3 {
+        color: #007bff;
+        margin-bottom: 1rem;
+        font-size: 1.4rem;
+      }
+
+      .bullet-list {
+        list-style: none;
+        padding: 0;
+      }
+
+      .bullet-list li {
+        margin: 1rem 0;
+        padding-left: 2rem;
+        position: relative;
+      }
+
+      .bullet-list li::before {
+        content: '•';
+        color: #007bff;
+        position: absolute;
+        left: 0;
+        font-size: 1.2rem;
+      }
+
+      .problem-statement {
+        background: #ffe6e6;
+        padding: 3rem;
+        border-radius: 15px;
+        margin: 2rem 0;
+        text-align: center;
+        border: 1px solid #ffcccc;
+      }
+
+      .objectives-grid {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+        gap: 1.5rem;
+        margin: 2rem 0;
+      }
+
+      .objective-item {
+        background: #e6f7ff;
+        padding: 1.5rem;
+        border-radius: 10px;
+        border-left: 4px solid #007bff;
+      }
+
+      .methodology-diagram {
+        text-align: center;
+        margin: 2rem 0;
+      }
+
+      .diagram-box {
+        display: inline-block;
+        background: #f8f9fa;
+        padding: 1rem 2rem;
+        margin: 0.5rem;
+        border-radius: 10px;
+        border: 2px solid #007bff;
+      }
+
+      .arrow {
+        font-size: 2rem;
+        color: #007bff;
+        margin: 1rem;
+      }
+
+      .results-screenshots {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(400px, 1fr));
+        gap: 2rem;
+        margin: 2rem 0;
+      }
+
+      .screenshot-card {
+        background: #f8f9fa;
+        padding: 1.5rem;
+        border-radius: 10px;
+        text-align: center;
+        border: 1px solid #dee2e6;
+      }
+
+      .screenshot-placeholder {
+        width: 100%;
+        height: 200px;
+        background: #e9ecef;
+        border-radius: 8px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        margin: 1rem 0;
+        font-size: 1.2rem;
+        color: #6c757d;
+      }
+
+      .achievements-list {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+        gap: 1rem;
+        margin: 2rem 0;
+      }
+
+      .achievement-item {
+        background: linear-gradient(135deg, #d4edda 0%, #c3e6cb 100%);
+        padding: 1.5rem;
+        border-radius: 10px;
+        box-shadow: 0 5px 15px rgba(0, 123, 255, 0.1);
+        border: 1px solid #c3e6cb;
+      }
+
+      .achievement-item h4 {
+        margin-bottom: 0.5rem;
+        color: #155724;
+      }
+
+      .conclusion {
+        background: #f8f9fa;
+        padding: 3rem;
+        border-radius: 15px;
+        text-align: center;
+        margin: 2rem 0;
+        border: 1px solid #dee2e6;
+      }
+
+      .grade-target {
+        font-size: 2rem;
+        color: #007bff;
+        margin: 1rem 0;
+        font-weight: bold;
+      }
+
+      /* Code block styling */
+      .content-card pre {
+        background: #1e1e1e;
+        color: #d4d4d4;
+        padding: 1rem;
+        border-radius: 8px;
+        overflow-x: auto;
+        font-size: 0.75rem;
+        line-height: 1.4;
+        margin: 0;
+        border: 1px solid #333;
+        font-family: 'Consolas', 'Monaco', 'Courier New', monospace;
+      }
+
+      .content-card code {
+        font-family: 'Consolas', 'Monaco', 'Courier New', monospace;
+        background: #1e1e1e;
+        color: #d4d4d4;
+      }
+
+      /* Basic syntax highlighting */
+      .content-card pre .keyword {
+        color: #569cd6;
+        font-weight: bold;
+      }
+      .content-card pre .string {
+        color: #ce9178;
+      }
+      .content-card pre .comment {
+        color: #6a9955;
+        font-style: italic;
+      }
+      .content-card pre .function {
+        color: #dcdcaa;
+      }
+      .content-card pre .number {
+        color: #b5cea8;
+      }
+      .content-card pre .operator {
+        color: #d4d4d4;
+      }
+
+      @media (max-width: 768px) {
+        .slide {
+          padding: 30px;
+        }
+
+        .title-slide h1 {
+          font-size: 2.5rem;
+        }
+
+        .content-slide h2 {
+          font-size: 2rem;
+        }
+
+        .content-grid {
+          grid-template-columns: 1fr;
+        }
+
+        .results-screenshots {
+          grid-template-columns: 1fr;
+        }
+      }
+
+      .fade-in {
+        animation: fadeIn 0.8s ease-in;
+      }
+
+      @keyframes fadeIn {
+        from {
+          opacity: 0;
+          transform: translateY(20px);
+        }
+        to {
+          opacity: 1;
+          transform: translateY(0);
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <div class="presentation">
+      <!-- Slide 1: Title Slide -->
+      <div class="slide active title-slide" id="slide-1">
+        <div class="slide-content">
+          <h1>Nairobi Traffic & Public Transport Analyzer</h1>
+          <div class="subtitle">KCA University Final Year Project</div>
+
+          <div class="project-info">
+            <div class="info-card">
+              <h3>👨‍💻 Student</h3>
+              <p>[Your Full Name]</p>
+              <p>Computer Science</p>
+              <p>KCA University</p>
+            </div>
+            <div class="info-card">
+              <h3>📅 Date</h3>
+              <p>March 15, 2026</p>
+              <p>Final Year Project</p>
+              <p>Defense Presentation</p>
+            </div>
+            <div class="info-card">
+              <h3>🎯 Supervisor</h3>
+              <p>[Supervisor Name]</p>
+              <p>Department of Computing</p>
+              <p>KCA University</p>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Slide 2: Introduction -->
+      <div class="slide" id="slide-2">
+        <div class="slide-content">
+          <h2>📋 Introduction</h2>
+
+          <div class="content-card">
+            <h3>Project Overview</h3>
+            <p>
+              The Nairobi Traffic & Public Transport Analyzer is a comprehensive
+              full-stack web application designed to monitor, analyze, and
+              visualize real-time traffic conditions across Nairobi's road
+              network. The system provides actionable insights for urban
+              mobility management through data-driven decision-making.
+            </p>
+          </div>
+
+          <div class="content-grid">
+            <div class="content-card">
+              <h3>🎯 Core Purpose</h3>
+              <ul class="bullet-list">
+                <li>Real-time traffic monitoring and analysis</li>
+                <li>Interactive visualization of road conditions</li>
+                <li>Data-driven urban mobility management</li>
+                <li>Role-based access control system</li>
+              </ul>
+            </div>
+
+            <div class="content-card">
+              <h3>🏗️ System Architecture</h3>
+              <ul class="bullet-list">
+                <li>Modern microservices design</li>
+                <li>FastAPI backend with MongoDB</li>
+                <li>React frontend with real-time updates</li>
+                <li>WebSocket communication</li>
+              </ul>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Slide 3: Background -->
+      <div class="slide" id="slide-3">
+        <div class="slide-content">
+          <h2>🌆 Background</h2>
+
+          <div class="content-card">
+            <h3>Nairobi Traffic Challenges</h3>
+            <p>
+              Nairobi, as Kenya's capital and largest city with a population
+              exceeding 4.7 million, faces significant traffic congestion
+              challenges that impact economic productivity, air quality, and
+              quality of life.
+            </p>
+          </div>
+
+          <div class="content-grid">
+            <div class="content-card">
+              <h3>📊 Current Statistics</h3>
+              <ul class="bullet-list">
+                <li>Population: 4.7+ million residents</li>
+                <li>Daily commuters: 2+ million</li>
+                <li>Road network: 5,000+ km</li>
+                <li>Traffic congestion cost: $500M+ annually</li>
+                <li>Average speed during peak: < 20 km/h</li>
+              </ul>
+            </div>
+
+            <div class="content-card">
+              <h3>🚗 Transportation Modes</h3>
+              <ul class="bullet-list">
+                <li>Private vehicles: 60% of trips</li>
+                <li>Public transport (matatus): 30%</li>
+                <li>Walking/cycling: 10%</li>
+                <li>Rail transport: Limited coverage</li>
+              </ul>
+            </div>
+          </div>
+
+          <div class="content-card">
+            <h3>🔍 Existing Solutions</h3>
+            <p>
+              Current traffic management relies on manual observation, basic
+              CCTV systems, and limited traffic light coordination. There's no
+              comprehensive real-time data collection and analysis system for
+              informed decision-making.
+            </p>
+          </div>
+        </div>
+      </div>
+
+      <!-- Slide 4: Problem Statement -->
+      <div class="slide" id="slide-4">
+        <div class="slide-content">
+          <h2>❌ Problem Statement</h2>
+
+          <div class="problem-statement">
+            <h3>Critical Challenges in Nairobi Traffic Management</h3>
+          </div>
+
+          <div class="content-grid">
+            <div class="content-card">
+              <h3>🚦 Lack of Real-time Data</h3>
+              <ul class="bullet-list">
+                <li>No centralized traffic monitoring system</li>
+                <li>Limited visibility into road conditions</li>
+                <li>Delayed response to congestion</li>
+                <li>Manual data collection methods</li>
+              </ul>
+            </div>
+
+            <div class="content-card">
+              <h3>📊 Data-Driven Decision Making</h3>
+              <ul class="bullet-list">
+                <li>Absence of traffic analytics tools</li>
+                <li>No predictive congestion modeling</li>
+                <li>Limited historical data analysis</li>
+                <li>Reactive rather than proactive management</li>
+              </ul>
+            </div>
+
+            <div class="content-card">
+              <h3>👥 Stakeholder Coordination</h3>
+              <ul class="bullet-list">
+                <li>Poor information sharing between agencies</li>
+                <li>Limited public access to traffic data</li>
+                <li>No standardized reporting formats</li>
+                <li>Fragmented traffic management approach</li>
+              </ul>
+            </div>
+          </div>
+
+          <div class="content-card">
+            <h3>💡 Research Question</h3>
+            <p>
+              <strong
+                >"How can a real-time traffic monitoring and analysis system
+                improve urban mobility management in Nairobi through data-driven
+                decision making?"</strong
+              >
+            </p>
+          </div>
+        </div>
+      </div>
+
+      <!-- Slide 5: System Objectives -->
+      <div class="slide" id="slide-5">
+        <div class="slide-content">
+          <h2>🎯 System Objectives</h2>
+
+          <div class="objectives-grid">
+            <div class="objective-item">
+              <h4>📊 Real-time Monitoring</h4>
+              <p>
+                Develop a system that continuously monitors traffic conditions
+                across Nairobi's major roads with live data updates.
+              </p>
+            </div>
+
+            <div class="objective-item">
+              <h4>📈 Advanced Analytics</h4>
+              <p>
+                Implement predictive analytics and historical trend analysis to
+                forecast traffic patterns and congestion levels.
+              </p>
+            </div>
+
+            <div class="objective-item">
+              <h4>🗺️ Interactive Visualization</h4>
+              <p>
+                Create an intuitive map-based interface for visualizing traffic
+                conditions and road status in real-time.
+              </p>
+            </div>
+
+            <div class="objective-item">
+              <h4>🔐 Role-based Access Control</h4>
+              <p>
+                Implement secure user management with different permission
+                levels for various stakeholders.
+              </p>
+            </div>
+
+            <div class="objective-item">
+              <h4>📱 Mobile Responsiveness</h4>
+              <p>
+                Ensure the system works seamlessly across all devices and screen
+                sizes for maximum accessibility.
+              </p>
+            </div>
+
+            <div class="objective-item">
+              <h4>🛡️ Enterprise Security</h4>
+              <p>
+                Implement industry-standard security measures including data
+                encryption, authentication, and authorization.
+              </p>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Slide 6: Significance of Study -->
+      <div class="slide" id="slide-6">
+        <div class="slide-content">
+          <h2>⭐ Significance of Study</h2>
+
+          <div class="content-grid">
+            <div class="content-card">
+              <h3>🚗 Economic Impact</h3>
+              <ul class="bullet-list">
+                <li>Reduce traffic congestion costs ($500M+ annually)</li>
+                <li>Improve transportation efficiency</li>
+                <li>Enhance business productivity</li>
+                <li>Support economic growth through better mobility</li>
+              </ul>
+            </div>
+
+            <div class="content-card">
+              <h3>🌱 Environmental Benefits</h3>
+              <ul class="bullet-list">
+                <li>Reduce fuel consumption and emissions</li>
+                <li>Lower carbon footprint of transportation</li>
+                <li>Promote sustainable urban mobility</li>
+                <li>Support green transportation initiatives</li>
+              </ul>
+            </div>
+
+            <div class="content-card">
+              <h3>👥 Social Impact</h3>
+              <ul class="bullet-list">
+                <li>Improve quality of life for residents</li>
+                <li>Reduce travel time and stress</li>
+                <li>Enhance public safety through better traffic management</li>
+                <li>Promote equitable access to transportation</li>
+              </ul>
+            </div>
+          </div>
+
+          <div class="content-card">
+            <h3>🏛️ Policy & Governance</h3>
+            <ul class="bullet-list">
+              <li>Provide data-driven insights for urban planning</li>
+              <li>Support evidence-based policy decisions</li>
+              <li>Enable better resource allocation for infrastructure</li>
+              <li>Facilitate public-private partnerships</li>
+              <li>Contribute to smart city initiatives</li>
+            </ul>
+          </div>
+        </div>
+      </div>
+
+      <!-- Slide 7: Literature Review -->
+      <div class="slide" id="slide-7">
+        <div class="slide-content">
+          <h2>📚 Literature Review</h2>
+
+          <div class="content-grid">
+            <div class="content-card">
+              <h3>🔍 Traffic Monitoring Systems</h3>
+              <ul class="bullet-list">
+                <li>IoT-based traffic sensors (Ahmed et al., 2020)</li>
+                <li>GPS tracking for fleet management (Chen et al., 2019)</li>
+                <li>
+                  Computer vision for vehicle detection (Zhang et al., 2021)
+                </li>
+                <li>
+                  Big data analytics for traffic prediction (Lv et al., 2015)
+                </li>
+              </ul>
+            </div>
+
+            <div class="content-card">
+              <h3>🌐 Web-based Solutions</h3>
+              <ul class="bullet-list">
+                <li>Real-time dashboards (Google Maps, Waze)</li>
+                <li>Open-source traffic platforms (OpenTraffic)</li>
+                <li>Mobile applications for traffic updates</li>
+                <li>Cloud-based traffic management systems</li>
+              </ul>
+            </div>
+
+            <div class="content-card">
+              <h3>🤖 Predictive Analytics</h3>
+              <ul class="bullet-list">
+                <li>Machine learning for congestion prediction</li>
+                <li>Time series analysis for traffic patterns</li>
+                <li>Neural networks for route optimization</li>
+                <li>Statistical modeling for traffic flow</li>
+              </ul>
+            </div>
+          </div>
+
+          <div class="content-card">
+            <h3>📊 Research Gap Analysis</h3>
+            <p>
+              While existing literature covers individual components of traffic
+              management, there is a lack of comprehensive, integrated systems
+              that combine real-time monitoring, predictive analytics, and
+              stakeholder collaboration specifically tailored for Nairobi's
+              unique traffic patterns and infrastructure challenges.
+            </p>
+          </div>
+        </div>
+      </div>
+
+      <!-- Slide 8: Methodology -->
+      <div class="slide" id="slide-8">
+        <div class="slide-content">
+          <h2>🔬 Methodology</h2>
+
+          <div class="methodology-diagram">
+            <div class="diagram-box">
+              <strong>Planning & Analysis</strong><br />
+              Requirements Gathering<br />
+              System Design<br />
+              Technology Selection
+            </div>
+            <div class="arrow">▶</div>
+            <div class="diagram-box">
+              <strong>Development</strong><br />
+              Backend (FastAPI)<br />
+              Frontend (React)<br />
+              Database (MongoDB)
+            </div>
+            <div class="arrow">▶</div>
+            <div class="diagram-box">
+              <strong>Testing</strong><br />
+              Unit Tests<br />
+              Integration Tests<br />
+              Load Testing
+            </div>
+            <div class="arrow">▶</div>
+            <div class="diagram-box">
+              <strong>Deployment</strong><br />
+              Docker<br />
+              CI/CD Pipeline<br />
+              Production Setup
+            </div>
+          </div>
+
+          <div class="content-grid">
+            <div class="content-card">
+              <h3>🛠️ Development Methodology</h3>
+              <ul class="bullet-list">
+                <li>Agile development approach</li>
+                <li>Iterative design and implementation</li>
+                <li>Continuous integration and testing</li>
+                <li>User-centered design principles</li>
+              </ul>
+            </div>
+
+            <div class="content-card">
+              <h3>💻 Technology Stack</h3>
+              <ul class="bullet-list">
+                <li>Backend: Python FastAPI framework</li>
+                <li>Frontend: React with Vite build tool</li>
+                <li>Database: MongoDB NoSQL database</li>
+                <li>Real-time: WebSocket communication</li>
+              </ul>
+            </div>
+
+            <div class="content-card">
+              <h3>🧪 Testing Strategy</h3>
+              <ul class="bullet-list">
+                <li>Unit testing with pytest (87+ tests)</li>
+                <li>Frontend testing with Vitest (66+ tests)</li>
+                <li>Integration and load testing</li>
+                <li>Security testing and validation</li>
+              </ul>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Slide 9: Results - System Screenshots -->
+      <div class="slide" id="slide-9">
+        <div class="slide-content">
+          <h2>📸 Results: System Screenshots</h2>
+
+          <div class="results-screenshots">
+            <div class="screenshot-card">
+              <h3>🔐 Login Interface</h3>
+              <div class="screenshot-placeholder">
+                [Screenshot: Login Page]<br />
+                Secure authentication with JWT tokens<br />
+                Email/password validation<br />
+                Role-based access control
+              </div>
+            </div>
+
+            <div class="screenshot-card">
+              <h3>📊 Main Dashboard</h3>
+              <div class="screenshot-placeholder">
+                [Screenshot: Dashboard]<br />
+                4 KPI cards showing real-time metrics<br />
+                Interactive traffic map<br />
+                Live data updates via WebSocket
+              </div>
+            </div>
+
+            <div class="screenshot-card">
+              <h3>🗺️ Traffic Map View</h3>
+              <div class="screenshot-placeholder">
+                [Screenshot: Map Interface]<br />
+                Color-coded road congestion markers<br />
+                Leaflet.js interactive mapping<br />
+                Road details on click
+              </div>
+            </div>
+
+            <div class="screenshot-card">
+              <h3>📈 Analytics Dashboard</h3>
+              <div class="screenshot-placeholder">
+                [Screenshot: Analytics]<br />
+                6 chart types (Line, Bar, Area, Scatter)<br />
+                7-day forecasting with linear regression<br />
+                Historical trend analysis
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Slide 10: Results - Admin Panel -->
+      <div class="slide" id="slide-10">
+        <div class="slide-content">
+          <h2>👥 Results: Admin Panel & User Management</h2>
+
+          <div class="results-screenshots">
+            <div class="screenshot-card">
+              <h3>👤 User Management</h3>
+              <div class="screenshot-placeholder">
+                [Screenshot: Admin Users Panel]<br />
+                Role-based user management<br />
+                Create, edit, delete users<br />
+                Permission assignment
+              </div>
+            </div>
+
+            <div class="screenshot-card">
+              <h3>🛣️ Road Management</h3>
+              <div class="screenshot-placeholder">
+                [Screenshot: Road Administration]<br />
+                Add/edit monitored roads<br />
+                Geographic coordinates<br />
+                Road type classification
+              </div>
+            </div>
+
+            <div class="screenshot-card">
+              <h3>📋 Traffic Data Entry</h3>
+              <div class="screenshot-placeholder">
+                [Screenshot: Data Entry Form]<br />
+                Manual traffic record creation<br />
+                Vehicle count and speed input<br />
+                Automatic congestion calculation
+              </div>
+            </div>
+
+            <div class="screenshot-card">
+              <h3>📊 API Documentation</h3>
+              <div class="screenshot-placeholder">
+                [Screenshot: Swagger UI]<br />
+                Interactive API documentation<br />
+                Endpoint testing interface<br />
+                OpenAPI schema compliance
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Slide 11: Technical Implementation -->
+      <div class="slide" id="slide-11">
+        <div class="slide-content">
+          <h2>⚙️ Technical Implementation</h2>
+
+          <div class="content-grid">
+            <div class="content-card">
+              <h3>🐍 Backend: FastAPI Main App</h3>
+              <pre><code><span class="keyword">from</span> fastapi <span class="keyword">import</span> FastAPI
+<span class="keyword">from</span> fastapi.middleware.cors <span class="keyword">import</span> CORSMiddleware
+
+<span class="comment"># Import routers</span>
+<span class="keyword">from</span> app.users.router <span class="keyword">import</span> router <span class="keyword">as</span> user_router
+<span class="keyword">from</span> app.traffic.router <span class="keyword">import</span> router <span class="keyword">as</span> traffic_router
+<span class="keyword">from</span> app.traffic.analytics <span class="keyword">import</span> router <span class="keyword">as</span> analytics_router
+<span class="keyword">from</span> app.websocket.router <span class="keyword">import</span> router <span class="keyword">as</span> ws_router
+
+app <span class="operator">=</span> FastAPI(
+    title<span class="operator">=</span><span class="string">"Nairobi Traffic & Public Transport Analyzer 🚦"</span>,
+    description<span class="operator">=</span><span class="string">"Real-time traffic monitoring API"</span>,
+    version<span class="operator">=</span><span class="string">"1.0.0"</span>,
+)
+
+<span class="comment"># Security middleware</span>
+app.add_middleware(
+    CORSMiddleware,
+    allow_origins<span class="operator">=</span>[<span class="string">"http://localhost:5173"</span>],
+    allow_credentials<span class="operator">=</span><span class="keyword">True</span>,
+    allow_methods<span class="operator">=</span>[<span class="string">"*"</span>],
+    allow_headers<span class="operator">=</span>[<span class="string">"*"</span>],
+)
+
+<span class="comment"># Include routers</span>
+app.include_router(user_router, prefix<span class="operator">=</span><span class="string">"/api/users"</span>, tags<span class="operator">=</span>[<span class="string">"Users"</span>])
+app.include_router(traffic_router, prefix<span class="operator">=</span><span class="string">"/api/traffic"</span>, tags<span class="operator">=</span>[<span class="string">"Traffic"</span>])
+app.include_router(analytics_router, prefix<span class="operator">=</span><span class="string">"/api/traffic/analytics"</span>, tags<span class="operator">=</span>[<span class="string">"Analytics"</span>])
+app.include_router(ws_router, prefix<span class="operator">=</span><span class="string">"/api/ws"</span>, tags<span class="operator">=</span>[<span class="string">"WebSocket"</span>])
+
+@app.get(<span class="string">"/"</span>)
+<span class="keyword">async</span> <span class="keyword">def</span> <span class="function">root</span>():
+    <span class="keyword">return</span> {<span class="string">"message"</span>: <span class="string">"Traffic Analyzer API"</span>, <span class="string">"status"</span>: <span class="string">"running"</span>}</code></pre>
+            </div>
+
+            <div class="content-card">
+              <h3>📊 Database Models: Pydantic</h3>
+              <pre><code><span class="keyword">from</span> pydantic <span class="keyword">import</span> BaseModel, Field
+<span class="keyword">from</span> typing <span class="keyword">import</span> Optional
+<span class="keyword">from</span> datetime <span class="keyword">import</span> datetime
+
+<span class="keyword">class</span> <span class="function">TrafficRecordCreate</span>(BaseModel):
+    road_id: str
+    vehicle_count: int <span class="operator">=</span> Field(gt<span class="operator">=</span><span class="number">0</span>, le<span class="operator">=</span><span class="number">10000</span>)
+    average_speed: float <span class="operator">=</span> Field(gt<span class="operator">=</span><span class="number">0</span>, le<span class="operator">=</span><span class="number">200</span>)
+    incident_type: Optional[str] <span class="operator">=</span> <span class="keyword">None</span>
+
+<span class="keyword">class</span> <span class="function">TrafficRecordOut</span>(BaseModel):
+    id: str <span class="operator">=</span> Field(alias<span class="operator">=</span><span class="string">"_id"</span>)
+    road_id: str
+    vehicle_count: int
+    average_speed: float
+    congestion_level: str  <span class="comment"># "Low", "Medium", "High"</span>
+    timestamp: datetime
+
+    <span class="keyword">class</span> <span class="function">Config</span>:
+        populate_by_name <span class="operator">=</span> <span class="keyword">True</span>
+
+<span class="keyword">class</span> <span class="function">RoadCreate</span>(BaseModel):
+    name: str <span class="operator">=</span> Field(min_length<span class="operator">=</span><span class="number">2</span>, max_length<span class="operator">=</span><span class="number">100</span>)
+    location: str
+    road_type: str  <span class="comment"># "highway", "urban", "rural"</span></code></pre>
+            </div>
+
+            <div class="content-card">
+              <h3>⚛️ Frontend: React Dashboard</h3>
+              <pre><code><span class="comment">// Dashboard.jsx - Main Dashboard Component</span>
+<span class="keyword">import</span> { useEffect, useState } <span class="keyword">from</span> <span class="string">'react'</span>;
+<span class="keyword">import</span> { useNavigate } <span class="keyword">from</span> <span class="string">'react-router-dom'</span>;
+<span class="keyword">import</span> TrafficMap <span class="keyword">from</span> <span class="string">'./TrafficMap'</span>;
+<span class="keyword">import</span> { useTrafficWebSocket } <span class="keyword">from</span> <span class="string">'./useTrafficWebSocket'</span>;
+<span class="keyword">import</span> { getApiUrl } <span class="keyword">from</span> <span class="string">'./api'</span>;
+
+<span class="keyword">export</span> <span class="keyword">default</span> <span class="keyword">function</span> <span class="function">Dashboard</span>() {
+  <span class="keyword">const</span> [kpis, setKpis] <span class="operator">=</span> useState({
+    total_vehicles: <span class="number">0</span>,
+    roads_monitored: <span class="number">0</span>,
+    incidents: <span class="number">0</span>,
+    avg_speed: <span class="number">0</span>,
+  });
+
+  <span class="comment">// Real-time WebSocket updates</span>
+  useTrafficWebSocket(() <span class="operator">=&gt;</span> {
+    fetchKPIs(); <span class="comment">// Refresh data on updates</span>
+  });
+
+  <span class="keyword">const</span> <span class="function">fetchKPIs</span> <span class="operator">=</span> <span class="keyword">async</span> () <span class="operator">=&gt;</span> {
+    <span class="keyword">try</span> {
+      <span class="keyword">const</span> response <span class="operator">=</span> <span class="keyword">await</span> fetch(getApiUrl(<span class="string">'/traffic/kpis'</span>));
+      <span class="keyword">const</span> data <span class="operator">=</span> <span class="keyword">await</span> response.json();
+      setKpis(data);
+    } <span class="keyword">catch</span> (error) {
+      console.error(<span class="string">'Failed to fetch KPIs:'</span>, error);
+    }
+  };
+
+  useEffect(() <span class="operator">=&gt;</span> {
+    fetchKPIs();
+  }, []);
+
+  <span class="keyword">return</span> (
+    &lt;div className<span class="operator">=</span><span class="string">"dashboard"</span>&gt;
+      &lt;div className<span class="operator">=</span><span class="string">"kpi-grid"</span>&gt;
+        &lt;div className<span class="operator">=</span><span class="string">"kpi-card"</span>&gt;
+          &lt;h3&gt;🚗 Total Vehicles&lt;/h3&gt;
+          &lt;p&gt;{kpis.total_vehicles.toLocaleString()}&lt;/p&gt;
+        &lt;/div&gt;
+        &lt;div className<span class="operator">=</span><span class="string">"kpi-card"</span>&gt;
+          &lt;h3&gt;🚦 Roads Monitored&lt;/h3&gt;
+          &lt;p&gt;{kpis.roads_monitored}&lt;/p&gt;
+        &lt;/div&gt;
+      &lt;/div&gt;
+      &lt;TrafficMap /&gt;
+    &lt;/div&gt;
+  );
+}</code></pre>
+            </div>
+
+            <div class="content-card">
+              <h3>🔌 API Integration</h3>
+              <pre><code><span class="comment">// api.js - Centralized API Configuration</span>
+<span class="keyword">const</span> API_URL <span class="operator">=</span> import.meta.env.VITE_API_URL || <span class="string">'http://localhost:8000'</span>;
+<span class="keyword">const</span> API_BASE <span class="operator">=</span> <span class="string">'/api'</span>;
+
+<span class="keyword">export</span> <span class="keyword">const</span> <span class="function">getApiUrl</span> <span class="operator">=</span> (endpoint) <span class="operator">=&gt;</span> {
+  <span class="keyword">return</span> `${API_URL}${API_BASE}${endpoint}`;
+};
+
+<span class="comment">// Authentication helper</span>
+<span class="keyword">export</span> <span class="keyword">const</span> <span class="function">getAuthHeaders</span> <span class="operator">=</span> () <span class="operator">=&gt;</span> {
+  <span class="keyword">const</span> token <span class="operator">=</span> localStorage.getItem(<span class="string">'token'</span>);
+  <span class="keyword">return</span> {
+    <span class="string">'Authorization'</span>: `Bearer ${token}`,
+    <span class="string">'Content-Type'</span>: <span class="string">'application/json'</span>,
+  };
+};
+
+<span class="comment">// API call example</span>
+<span class="keyword">export</span> <span class="keyword">const</span> <span class="function">createTrafficRecord</span> <span class="operator">=</span> <span class="keyword">async</span> (data) <span class="operator">=&gt;</span> {
+  <span class="keyword">const</span> response <span class="operator">=</span> <span class="keyword">await</span> fetch(getApiUrl(<span class="string">'/traffic/records'</span>), {
+    method: <span class="string">'POST'</span>,
+    headers: getAuthHeaders(),
+    body: JSON.stringify(data),
+  });
+
+  <span class="keyword">if</span> (!response.ok) {
+    <span class="keyword">throw</span> <span class="keyword">new</span> <span class="function">Error</span>(<span class="string">'Failed to create traffic record'</span>);
+  }
+
+  <span class="keyword">return</span> response.json();
+};</code></pre>
+            </div>
+          </div>
+
+          <div class="content-grid" style="margin-top: 2rem">
+            <div class="content-card">
+              <h3>🗄️ Database Schema (MongoDB)</h3>
+              <pre><code class="language-javascript">// Traffic Record Document Structure
+{
+  "_id": ObjectId("507f1f77bcf86cd799439011"),
+  "road_id": ObjectId("507f1f77bcf86cd799439012"),
+  "vehicle_count": 1250,
+  "average_speed": 35.5,
+  "congestion_level": "High",
+  "incident_type": "accident", // optional
+  "timestamp": ISODate("2024-03-22T10:30:00Z"),
+  "created_by": ObjectId("507f1f77bcf86cd799439013")
+}
+
+// Road Document Structure
+{
+  "_id": ObjectId("507f1f77bcf86cd799439012"),
+  "name": "Mombasa Road",
+  "location": "Nairobi CBD",
+  "road_type": "highway",
+  "coordinates": {
+    "latitude": -1.2864,
+    "longitude": 36.8172
+  },
+  "created_at": ISODate("2024-01-15T08:00:00Z")
+}</code></pre>
+            </div>
+
+            <div class="content-card">
+              <h3>🔐 Security Implementation</h3>
+              <pre><code><span class="comment"># security.py - Security Headers & JWT</span>
+<span class="keyword">from</span> fastapi <span class="keyword">import</span> Request, HTTPException
+<span class="keyword">from</span> fastapi.security <span class="keyword">import</span> HTTPBearer, HTTPAuthorizationCredentials
+<span class="keyword">import</span> jwt
+<span class="keyword">from</span> datetime <span class="keyword">import</span> datetime, timedelta
+<span class="keyword">import</span> os
+
+SECRET_KEY <span class="operator">=</span> os.getenv(<span class="string">"JWT_SECRET"</span>, <span class="string">"your-secret-key"</span>)
+ALGORITHM <span class="operator">=</span> <span class="string">"HS256"</span>
+
+<span class="comment"># Security headers middleware</span>
+SECURITY_HEADERS <span class="operator">=</span> {
+    <span class="string">"X-Content-Type-Options"</span>: <span class="string">"nosniff"</span>,
+    <span class="string">"X-Frame-Options"</span>: <span class="string">"DENY"</span>,
+    <span class="string">"X-XSS-Protection"</span>: <span class="string">"1; mode=block"</span>,
+    <span class="string">"Strict-Transport-Security"</span>: <span class="string">"max-age=31536000; includeSubDomains"</span>,
+    <span class="string">"Content-Security-Policy"</span>: <span class="string">"default-src 'self'"</span>,
+    <span class="string">"Referrer-Policy"</span>: <span class="string">"strict-origin-when-cross-origin"</span>,
+    <span class="string">"Permissions-Policy"</span>: <span class="string">"geolocation=(), microphone=()"</span>,
+}
+
+<span class="keyword">def</span> <span class="function">create_access_token</span>(data: dict):
+    to_encode <span class="operator">=</span> data.copy()
+    expire <span class="operator">=</span> datetime.utcnow() <span class="operator">+</span> timedelta(hours<span class="operator">=</span><span class="number">24</span>)
+    to_encode.update({<span class="string">"exp"</span>: expire})
+    encoded_jwt <span class="operator">=</span> jwt.encode(to_encode, SECRET_KEY, algorithm<span class="operator">=</span>ALGORITHM)
+    <span class="keyword">return</span> encoded_jwt
+
+<span class="keyword">def</span> <span class="function">verify_token</span>(token: str):
+    <span class="keyword">try</span>:
+        payload <span class="operator">=</span> jwt.decode(token, SECRET_KEY, algorithms<span class="operator">=</span>[ALGORITHM])
+        <span class="keyword">return</span> payload
+    <span class="keyword">except</span> jwt.ExpiredSignatureError:
+        <span class="keyword">raise</span> HTTPException(status_code<span class="operator">=</span><span class="number">401</span>, detail<span class="operator">=</span><span class="string">"Token expired"</span>)
+    <span class="keyword">except</span> jwt.JWTError:
+        <span class="keyword">raise</span> HTTPException(status_code<span class="operator">=</span><span class="number">401</span>, detail<span class="operator">=</span><span class="string">"Invalid token"</span>)</code></pre>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Slide 12: Achieved Objectives -->
+      <div class="slide" id="slide-12">
+        <div class="slide-content">
+          <h2>✅ Achieved Objectives</h2>
+
+          <div class="achievements-list">
+            <div class="achievement-item">
+              <h4>📊 Real-time Monitoring - ACHIEVED</h4>
+              <p>✅ Continuous traffic monitoring across 6+ Nairobi roads</p>
+              <p>✅ WebSocket-based live updates every 30 seconds</p>
+              <p>✅ Real-time KPI dashboard with 4 key metrics</p>
+            </div>
+
+            <div class="achievement-item">
+              <h4>📈 Advanced Analytics - ACHIEVED</h4>
+              <p>✅ 7-day predictive forecasting using linear regression</p>
+              <p>✅ 6 interactive chart types for data visualization</p>
+              <p>✅ Historical trend analysis and congestion patterns</p>
+            </div>
+
+            <div class="achievement-item">
+              <h4>🗺️ Interactive Visualization - ACHIEVED</h4>
+              <p>✅ Leaflet.js map with color-coded congestion markers</p>
+              <p>✅ Interactive road details and zoom controls</p>
+              <p>✅ Real-time marker updates and responsive design</p>
+            </div>
+
+            <div class="achievement-item">
+              <h4>🔐 Role-based Access Control - ACHIEVED</h4>
+              <p>✅ 4 user roles (Public, Operator, Analyst, Admin)</p>
+              <p>✅ JWT-based secure authentication</p>
+              <p>✅ Granular permission management</p>
+            </div>
+
+            <div class="achievement-item">
+              <h4>📱 Mobile Responsiveness - ACHIEVED</h4>
+              <p>✅ 5 responsive breakpoints (mobile to desktop)</p>
+              <p>✅ Touch-friendly 44px target sizes</p>
+              <p>✅ Optimized performance across all devices</p>
+            </div>
+
+            <div class="achievement-item">
+              <h4>🛡️ Enterprise Security - ACHIEVED</h4>
+              <p>✅ 7 OWASP-compliant security headers</p>
+              <p>✅ Rate limiting and DDoS protection</p>
+              <p>✅ Data encryption and secure authentication</p>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Slide 13: Performance Metrics -->
+      <div class="slide" id="slide-13">
+        <div class="slide-content">
+          <h2>📊 Performance Metrics & Achievements</h2>
+
+          <div class="content-grid">
+            <div class="content-card">
+              <h3>⚡ System Performance</h3>
+              <ul class="bullet-list">
+                <li>Database optimization: 10-20x improvement</li>
+                <li>Cache performance: 20-50x faster responses</li>
+                <li>Load capacity: 100+ concurrent users</li>
+                <li>API response time: <100ms (non-cached)</li>
+                <li>WebSocket latency: <50ms</li>
+              </ul>
+            </div>
+
+            <div class="content-card">
+              <h3>🧪 Testing Coverage</h3>
+              <ul class="bullet-list">
+                <li>Backend tests: 87+ comprehensive tests</li>
+                <li>Frontend tests: 66+ component tests</li>
+                <li>Test coverage: 95%+ code coverage</li>
+                <li>Load testing: Locust-based performance</li>
+                <li>Security testing: OWASP compliance</li>
+              </ul>
+            </div>
+
+            <div class="content-card">
+              <h3>🏆 Project Metrics</h3>
+              <ul class="bullet-list">
+                <li>Codebase: 10,000+ lines of code</li>
+                <li>Documentation: 3,000+ lines</li>
+                <li>Features: 12/12 grade enhancements</li>
+                <li>Deployment: Docker + CI/CD ready</li>
+                <li>Security: Enterprise-grade implementation</li>
+              </ul>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Slide 14: Conclusion -->
+      <div class="slide" id="slide-14">
+        <div class="slide-content">
+          <h2>🎓 Conclusion</h2>
+
+          <div class="conclusion">
+            <h3>Project Summary</h3>
+            <p>
+              The Nairobi Traffic & Public Transport Analyzer successfully
+              addresses critical urban mobility challenges through a
+              comprehensive, real-time traffic monitoring and analysis system.
+            </p>
+
+            <div class="grade-target">🎯 TARGET GRADE: 85-90%</div>
+          </div>
+
+          <div class="content-grid">
+            <div class="content-card">
+              <h3>✅ All Objectives Achieved</h3>
+              <ul class="bullet-list">
+                <li>Real-time traffic monitoring system</li>
+                <li>Advanced analytics and forecasting</li>
+                <li>Interactive visualization platform</li>
+                <li>Secure role-based access control</li>
+                <li>Mobile-responsive design</li>
+                <li>Enterprise-grade security</li>
+              </ul>
+            </div>
+
+            <div class="content-card">
+              <h3>🚀 Key Innovations</h3>
+              <ul class="bullet-list">
+                <li>Integrated full-stack solution</li>
+                <li>Predictive analytics for Nairobi</li>
+                <li>Real-time WebSocket communication</li>
+                <li>Comprehensive security implementation</li>
+                <li>Production-ready deployment</li>
+              </ul>
+            </div>
+
+            <div class="content-card">
+              <h3>📈 Impact & Future</h3>
+              <ul class="bullet-list">
+                <li>Data-driven urban planning</li>
+                <li>Improved traffic management</li>
+                <li>Scalable for city-wide deployment</li>
+                <li>Foundation for smart city initiatives</li>
+              </ul>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Slide 15: Thank You -->
+      <div class="slide" id="slide-15">
+        <div class="slide-content">
+          <div class="conclusion">
+            <h2>🙏 Thank You!</h2>
+            <p>Thank you for your attention and valuable time.</p>
+
+            <div style="margin: 2rem 0">
+              <h3>📧 Contact Information</h3>
+              <p><strong>Student:</strong> [Your Full Name]</p>
+              <p><strong>Email:</strong> [your-email@kca.ac.ke]</p>
+              <p>
+                <strong>GitHub:</strong>
+                https://github.com/hsilent750/traffic-analyzer
+              </p>
+              <p><strong>Supervisor:</strong> [Supervisor Name]</p>
+            </div>
+
+            <div style="margin: 2rem 0">
+              <h3>❓ Questions & Discussion</h3>
+              <p>
+                I'm happy to answer any questions about the project
+                implementation, technical details, or future developments.
+              </p>
+            </div>
+
+            <div class="grade-target">
+              KCA University Final Year Project - 2026
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div
+      style="
+        position: fixed;
+        top: 20px;
+        right: 20px;
+        background: rgba(0, 0, 0, 0.7);
+        padding: 10px 15px;
+        border-radius: 20px;
+        font-size: 14px;
+        z-index: 1000;
+        color: white;
+      "
+    >
+      📜 Scroll or use arrow keys • 15 slides total •
+      Space/PageUp/PageDown/Home/End
+    </div>
+
+    <script>
+      // Add scroll progress indicator
+      window.addEventListener('scroll', function () {
+        const scrolled =
+          (window.pageYOffset /
+            (document.documentElement.scrollHeight - window.innerHeight)) *
+          100;
+
+        // Update progress indicator if we add one later
+        const progressIndicator = document.querySelector('.scroll-indicator');
+        if (progressIndicator) {
+          progressIndicator.style.width = scrolled + '%';
+        }
+      });
+
+      // Add smooth scroll behavior for any anchor links
+      document.querySelectorAll('a[href^="#"]').forEach((anchor) => {
+        anchor.addEventListener('click', function (e) {
+          e.preventDefault();
+          const target = document.querySelector(this.getAttribute('href'));
+          if (target) {
+            target.scrollIntoView({
+              behavior: 'smooth',
+              block: 'start',
+            });
+          }
+        });
+      });
+
+      // Add fade-in animation on scroll for better UX
+      const observerOptions = {
+        threshold: 0.1,
+        rootMargin: '0px 0px -50px 0px',
+      };
+
+      const observer = new IntersectionObserver((entries) => {
+        entries.forEach((entry) => {
+          if (entry.isIntersecting) {
+            entry.target.style.opacity = '1';
+            entry.target.style.transform = 'translateY(0)';
+          }
+        });
+      }, observerOptions);
+
+      // Apply fade-in animation to all slides
+      document.querySelectorAll('.slide').forEach((slide, index) => {
+        // Stagger the animations slightly
+        slide.style.opacity = '0';
+        slide.style.transform = 'translateY(30px)';
+        slide.style.transition = `opacity 0.8s ease ${index * 0.1}s, transform 0.8s ease ${index * 0.1}s`;
+        observer.observe(slide);
+      });
+
+      // Add keyboard shortcuts for scrolling
+      document.addEventListener('keydown', (e) => {
+        const slideHeight = window.innerHeight;
+
+        if (e.key === 'ArrowDown' || e.key === 'PageDown' || e.key === ' ') {
+          e.preventDefault();
+          window.scrollBy({
+            top: slideHeight,
+            behavior: 'smooth',
+          });
+        } else if (e.key === 'ArrowUp' || e.key === 'PageUp') {
+          e.preventDefault();
+          window.scrollBy({
+            top: -slideHeight,
+            behavior: 'smooth',
+          });
+        } else if (e.key === 'Home') {
+          e.preventDefault();
+          window.scrollTo({
+            top: 0,
+            behavior: 'smooth',
+          });
+        } else if (e.key === 'End') {
+          e.preventDefault();
+          window.scrollTo({
+            top: document.documentElement.scrollHeight,
+            behavior: 'smooth',
+          });
+        }
+      });
+
+      // Add scroll progress bar
+      const progressBar = document.createElement('div');
+      progressBar.className = 'scroll-progress-bar';
+      progressBar.style.cssText = `
+        position: fixed;
+        top: 0;
+        left: 0;
+        width: 0%;
+        height: 4px;
+        background: linear-gradient(90deg, #007bff, #0056b3);
+        z-index: 1001;
+        transition: width 0.1s ease;
+      `;
+      document.body.appendChild(progressBar);
+
+      // Update progress bar on scroll
+      window.addEventListener('scroll', () => {
+        const scrolled =
+          (window.pageYOffset /
+            (document.documentElement.scrollHeight - window.innerHeight)) *
+          100;
+        progressBar.style.width = scrolled + '%';
+      });
+    </script>
+  </body>
+</html>

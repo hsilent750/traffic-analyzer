@@ -1,8 +1,18 @@
 import React, { useState, useEffect, useCallback } from 'react';
 import {
-  LineChart, Line, BarChart, Bar, ScatterChart, Scatter,
-  XAxis, YAxis, CartesianGrid, Tooltip, Legend, ResponsiveContainer,
-  ComposedChart
+  LineChart,
+  Line,
+  BarChart,
+  Bar,
+  ScatterChart,
+  Scatter,
+  XAxis,
+  YAxis,
+  CartesianGrid,
+  Tooltip,
+  Legend,
+  ResponsiveContainer,
+  ComposedChart,
 } from 'recharts';
 import { useNavigate } from 'react-router-dom';
 import { getApiUrl } from '../api';
@@ -11,7 +21,7 @@ import './AnalyticsDashboard.css';
 
 /**
  * Advanced Analytics Dashboard Component
- * 
+ *
  * Features:
  * - Real-time congestion analysis
  * - Trend forecasting visualization
@@ -29,11 +39,30 @@ export default function AnalyticsDashboard() {
   const [loading, setLoading] = useState(true);
   const [selectedRoad, setSelectedRoad] = useState(null);
   const [timeRange, setTimeRange] = useState('week'); // week, month, year
-  const [wsRefresh, setWsRefresh] = useState(0);
+  const [isPrintMode, setIsPrintMode] = useState(false);
+  const [printDateRange, setPrintDateRange] = useState(null);
+
+  // Check for print mode from URL parameters
+  useEffect(() => {
+    const urlParams = new URLSearchParams(window.location.search);
+    const print = urlParams.get('print');
+    const startDate = urlParams.get('start_date');
+    const endDate = urlParams.get('end_date');
+
+    if (print === 'true') {
+      setIsPrintMode(true);
+      if (startDate && endDate) {
+        setPrintDateRange({ start: startDate, end: endDate });
+        setTimeRange('custom'); // Use custom range for print
+      }
+      // Auto-trigger print after data loads
+      setTimeout(() => window.print(), 3000);
+    }
+  }, []);
 
   // Re-fetch analytics whenever traffic or roads change in real time
   useTrafficWebSocket(() => {
-    setWsRefresh((n) => n + 1);
+    fetchAnalyticsData();
   });
 
   const fetchAnalyticsData = useCallback(async () => {
@@ -47,28 +76,34 @@ export default function AnalyticsDashboard() {
 
       const headers = { Authorization: `Bearer ${token}` };
 
-      // Map time range to hours for backend hourly analytics
-      const rangeToHours = {
-        week: 24 * 7,
-        month: 24 * 30,
-        year: 24 * 365,
-      };
-      const hours = rangeToHours[timeRange] ?? 24;
+      let apiUrl;
+      if (isPrintMode && printDateRange) {
+        // Use custom date range for print mode
+        apiUrl = getApiUrl(
+          `/traffic/analytics/hourly?start_date=${printDateRange.start}T00:00:00&end_date=${printDateRange.end}T23:59:59`
+        );
+      } else {
+        // Map time range to hours for backend hourly analytics
+        const rangeToHours = {
+          week: 24 * 7,
+          month: 24 * 30,
+          year: 24 * 365,
+        };
+        const hours = rangeToHours[timeRange] ?? 24;
+        apiUrl = getApiUrl(`/traffic/analytics/hourly?hours=${hours}`);
+      }
 
       // Fetch hourly analytics and derive congestion + peak hours
-      const hourlyRes = await fetch(
-        getApiUrl(`/traffic/analytics/hourly?hours=${hours}`),
-        { headers }
-      );
+      const hourlyRes = await fetch(apiUrl, { headers });
+      let transformed = [];
       if (hourlyRes.ok) {
         const hourly = await hourlyRes.json();
-        const transformed = transformHourlyToSeries(hourly);
+        transformed = transformHourlyToSeries(hourly);
         setCongestionData(transformed);
 
         if (hourly.length > 0) {
           const peak = hourly.reduce(
-            (best, cur) =>
-              cur.vehicles > (best?.vehicles ?? 0) ? cur : best,
+            (best, cur) => (cur.vehicles > (best?.vehicles ?? 0) ? cur : best),
             null
           );
           setPeakHourData({
@@ -160,7 +195,7 @@ export default function AnalyticsDashboard() {
     } finally {
       setLoading(false);
     }
-  }, [navigate, selectedRoad, timeRange, wsRefresh]);
+  }, [navigate, timeRange, isPrintMode, printDateRange]);
 
   useEffect(() => {
     fetchAnalyticsData();
@@ -176,9 +211,9 @@ export default function AnalyticsDashboard() {
       congestion: (() => {
         const speed = item.avg_speed ?? 0;
         if (speed <= 0) return 0;
-        if (speed > 60) return 40;   // very free‑flowing traffic still has some congestion
-        if (speed >= 30) return 70;  // moderate speeds → noticeable congestion
-        return 95;                   // very low speeds → heavy congestion
+        if (speed > 60) return 40; // very free‑flowing traffic still has some congestion
+        if (speed >= 30) return 70; // moderate speeds → noticeable congestion
+        return 95; // very low speeds → heavy congestion
       })(),
       vehicles: item.vehicles ?? 0,
       speed: item.avg_speed ?? 0,
@@ -196,7 +231,11 @@ export default function AnalyticsDashboard() {
   }
 
   if (loading) {
-    return <div className="analytics-dashboard-container loading">Loading analytics...</div>;
+    return (
+      <div className="analytics-dashboard-container loading">
+        Loading analytics...
+      </div>
+    );
   }
 
   return (
@@ -205,7 +244,9 @@ export default function AnalyticsDashboard() {
       <div className="analytics-header">
         <div className="analytics-header-left">
           <h1>🚦 Traffic Analytics Dashboard</h1>
-          <p className="analytics-subtitle">Deep insights across Nairobi's road network.</p>
+          <p className="analytics-subtitle">
+            Deep insights across Nairobi's road network.
+          </p>
         </div>
         <div className="analytics-header-right">
           <div className="analytics-header-controls">
@@ -214,22 +255,22 @@ export default function AnalyticsDashboard() {
               onChange={(e) => setTimeRange(e.target.value)}
               className="analytics-select"
             >
-            <option value="week">This Week</option>
-            <option value="month">This Month</option>
-            <option value="year">This Year</option>
-          </select>
-          <select
+              <option value="week">This Week</option>
+              <option value="month">This Month</option>
+              <option value="year">This Year</option>
+            </select>
+            <select
               value={selectedRoad || ''}
               onChange={(e) => setSelectedRoad(e.target.value)}
               className="analytics-select"
             >
-            <option value="">All Roads</option>
-            {roadStats.map(road => (
-              <option key={road._id} value={road._id}>
-                {road.name}
-              </option>
-            ))}
-          </select>
+              <option value="">All Roads</option>
+              {roadStats.map((road) => (
+                <option key={road._id} value={road._id}>
+                  {road.name}
+                </option>
+              ))}
+            </select>
           </div>
           <button
             type="button"
@@ -245,9 +286,13 @@ export default function AnalyticsDashboard() {
       <div className="analytics-kpi-cards">
         <KPICard
           title="Avg Congestion"
-          value={congestionData.length > 0 
-            ? (congestionData.reduce((sum, d) => sum + d.congestion, 0) / congestionData.length).toFixed(1)
-            : 'N/A'
+          value={
+            congestionData.length > 0
+              ? (
+                  congestionData.reduce((sum, d) => sum + d.congestion, 0) /
+                  congestionData.length
+                ).toFixed(1)
+              : 'N/A'
           }
           unit="%"
           icon="📊"
@@ -260,18 +305,23 @@ export default function AnalyticsDashboard() {
         />
         <KPICard
           title="Avg Speed"
-          value={congestionData.length > 0
-            ? (congestionData.reduce((sum, d) => sum + d.speed, 0) / congestionData.length).toFixed(1)
-            : 'N/A'
+          value={
+            congestionData.length > 0
+              ? (
+                  congestionData.reduce((sum, d) => sum + d.speed, 0) /
+                  congestionData.length
+                ).toFixed(1)
+              : 'N/A'
           }
           unit="km/h"
           icon="🏎️"
         />
         <KPICard
           title="Total Vehicles"
-          value={congestionData.length > 0
-            ? congestionData.reduce((sum, d) => sum + d.vehicles, 0)
-            : 'N/A'
+          value={
+            congestionData.length > 0
+              ? congestionData.reduce((sum, d) => sum + d.vehicles, 0)
+              : 'N/A'
           }
           unit=""
           icon="🚗"
@@ -350,7 +400,11 @@ export default function AnalyticsDashboard() {
               <XAxis dataKey="hour" />
               <YAxis />
               <Tooltip />
-              <Bar dataKey="congestion" fill="#ff6b6b" name="Congestion Level" />
+              <Bar
+                dataKey="congestion"
+                fill="#ff6b6b"
+                name="Congestion Level"
+              />
               <Bar dataKey="vehicle_count" fill="#4ecdc4" name="Vehicles" />
             </BarChart>
           </ResponsiveContainer>
@@ -367,7 +421,7 @@ export default function AnalyticsDashboard() {
               <Tooltip cursor={{ strokeDasharray: '3 3' }} />
               <Scatter
                 name="Incident"
-                data={roadStats.filter(r => r.incidents > 0)}
+                data={roadStats.filter((r) => r.incidents > 0)}
                 fill="#ff6b6b"
               />
             </ScatterChart>
@@ -385,7 +439,11 @@ export default function AnalyticsDashboard() {
               <Tooltip />
               <Legend />
               <Bar dataKey="avg_speed" fill="#4ecdc4" name="Avg Speed (km/h)" />
-              <Bar dataKey="avg_congestion" fill="#ff6b6b" name="Avg Congestion %" />
+              <Bar
+                dataKey="avg_congestion"
+                fill="#ff6b6b"
+                name="Avg Congestion %"
+              />
             </BarChart>
           </ResponsiveContainer>
         </div>
@@ -428,7 +486,7 @@ export default function AnalyticsDashboard() {
             </tr>
           </thead>
           <tbody>
-            {roadStats.map(road => (
+            {roadStats.map((road) => (
               <tr key={road._id}>
                 <td>{road.name}</td>
                 <td>{road.avg_speed?.toFixed(1) || 'N/A'} km/h</td>
@@ -448,27 +506,36 @@ export default function AnalyticsDashboard() {
         <div className="analytics-insights-grid">
           <InsightCard
             title="Peak Traffic Hours"
-            description={peakHourData.peak_hour ? `Heavy traffic typically between ${peakHourData.peak_hour}` : 'Analyzing traffic patterns...'}
+            description={
+              peakHourData.peak_hour
+                ? `Heavy traffic typically between ${peakHourData.peak_hour}`
+                : 'Analyzing traffic patterns...'
+            }
             icon="⏰"
           />
           <InsightCard
             title="Average Congestion"
-            description={congestionData.length > 0
-              ? `Current average congestion is ${(congestionData[congestionData.length - 1]?.congestion || 0).toFixed(1)}%`
-              : 'No data available'
+            description={
+              congestionData.length > 0
+                ? `Current average congestion is ${(congestionData[congestionData.length - 1]?.congestion || 0).toFixed(1)}%`
+                : 'No data available'
             }
             icon="📊"
           />
           <InsightCard
             title="High Risk Areas"
-            description={roadStats.filter(r => r.incidents > 0).length + ' roads with incident history'}
+            description={
+              roadStats.filter((r) => r.incidents > 0).length +
+              ' roads with incident history'
+            }
             icon="⚠️"
           />
           <InsightCard
             title="Overall Network Health"
-            description={congestionData.length > 0
-              ? `Network status: ${getNetworkStatus(congestionData)}`
-              : 'Analyzing network...'
+            description={
+              congestionData.length > 0
+                ? `Network status: ${getNetworkStatus(congestionData)}`
+                : 'Analyzing network...'
             }
             icon="🏥"
           />
@@ -514,9 +581,11 @@ function InsightCard({ title, description, icon }) {
  */
 function getNetworkStatus(congestionData) {
   if (congestionData.length === 0) return 'Unknown';
-  
-  const avgCongestion = congestionData.reduce((sum, d) => sum + d.congestion, 0) / congestionData.length;
-  
+
+  const avgCongestion =
+    congestionData.reduce((sum, d) => sum + d.congestion, 0) /
+    congestionData.length;
+
   if (avgCongestion < 30) return 'Healthy ✅';
   if (avgCongestion < 60) return 'Moderate ⚠️';
   return 'Congested 🔴';

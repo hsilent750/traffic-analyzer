@@ -33,7 +33,7 @@ async def create_road(
 
 # 🌍 Anyone authenticated can view roads
 @router.get("/roads", response_model=list[RoadOut])
-def get_roads(user = Depends(require_role(["admin", "public", "operator"]))):
+def get_roads(user = Depends(require_role(["admin", "public", "operator", "analyst"]))):
     db = get_db()
     roads = db.roads.find()
 
@@ -244,7 +244,7 @@ async def create_incident(incident: IncidentCreate, user = Depends(require_role(
 
 
 @router.get("/incidents", response_model=list[IncidentOut])
-def list_incidents(user = Depends(require_role(["admin", "public", "operator"]))):
+def list_incidents(user = Depends(require_role(["admin", "public", "operator", "analyst"]))):
     db = get_db()
     incidents_col = db.incidents
 
@@ -288,10 +288,10 @@ def list_incidents(user = Depends(require_role(["admin", "public", "operator"]))
         }
     }
 )
-def get_traffic_records(user = Depends(require_role(["admin", "public", "operator"]))):
+def get_traffic_records(user = Depends(require_role(["admin", "public", "operator", "analyst"]))):
     db = get_db()
     records = db.traffic_records.find()
-    
+
     return [
         {
             "_id": str(r["_id"]),
@@ -312,7 +312,7 @@ def calculate_congestion(speed: float) -> str:
         return "Medium"
     else:
         return "High"
-    
+
 # 📊 Get analytics for a specific road
 @router.get(
     "/roads/{road_id}/analytics",
@@ -337,7 +337,7 @@ def calculate_congestion(speed: float) -> str:
 )
 def get_road_analytics(
     road_id: str,
-    user = Depends(require_role(["admin", "public", "operator"]))
+    user = Depends(require_role(["admin", "public", "operator", "analyst"]))
 ):
     db = get_db()
     records = db.traffic_records
@@ -396,13 +396,13 @@ def get_road_analytics(
         }
     }
 )
-def get_kpi_summary(user = Depends(require_role(["admin", "public", "operator"]))):
+def get_kpi_summary(user = Depends(require_role(["admin", "public", "operator", "analyst"]))):
     db = get_db()
     roads_col = db.roads
     records_col = db.traffic_records
 
     total_roads = roads_col.count_documents({})
-    
+
     pipeline = [
         {
             "$group": {
@@ -476,11 +476,11 @@ async def seed_mock_data(user = Depends(require_role(["admin"]))):
     # Create sample roads
     roads_data = [
         {"name": "Mombasa Road", "location": "-1.3032, 36.8845", "road_type": "highway"},
-        {"name": "Thika Road", "location": "-1.2519, 36.8508", "road_type": "highway"},
-        {"name": "Karen Road", "location": "-1.4227, 36.6800", "road_type": "urban"},
-        {"name": "Waiyaki Way", "location": "-1.2621, 36.7249", "road_type": "urban"},
-        {"name": "Ngong Road", "location": "-1.5000, 36.7000", "road_type": "urban"},
-        {"name": "Nairobi Express", "location": "-1.0082, 36.9469", "road_type": "highway"},
+        {"name": "Thika Road", "location": "-1.2515, 36.8850", "road_type": "highway"},
+        {"name": "Karen Road", "location": "-1.3220, 36.7360", "road_type": "urban"},
+        {"name": "Waiyaki Way", "location": "-1.2616, 36.7881", "road_type": "urban"},
+        {"name": "Ngong Road", "location": "-1.2920, 36.7600", "road_type": "urban"},
+        {"name": "Nairobi Express", "location": "-1.2700, 36.8100", "road_type": "highway"},
     ]
 
     inserted_roads = roads_col.insert_many(roads_data)
@@ -533,20 +533,31 @@ async def seed_mock_data(user = Depends(require_role(["admin"]))):
 )
 def get_hourly_analytics(
     hours: int = 24,
-    user = Depends(require_role(["admin", "public", "operator"]))
+    start_date: str = None,
+    end_date: str = None,
+    user = Depends(require_role(["admin", "public", "operator", "analyst"]))
 ):
     from datetime import timedelta
-    
+
     db = get_db()
     records_col = db.traffic_records
-    
+
     # Calculate start time
-    start_time = datetime.utcnow() - timedelta(hours=hours)
-    
+    if start_date and end_date:
+        try:
+            start_time = datetime.fromisoformat(start_date)
+            end_time = datetime.fromisoformat(end_date)
+        except:
+            start_time = datetime.utcnow() - timedelta(hours=hours)
+            end_time = datetime.utcnow()
+    else:
+        start_time = datetime.utcnow() - timedelta(hours=hours)
+        end_time = datetime.utcnow()
+
     pipeline = [
         {
             "$match": {
-                "timestamp": {"$gte": start_time}
+                "timestamp": {"$gte": start_time, "$lte": end_time}
             }
         },
         {
@@ -572,9 +583,9 @@ def get_hourly_analytics(
             "$sort": {"_id": 1}
         }
     ]
-    
+
     result = list(records_col.aggregate(pipeline))
-    
+
     # Format with hour labels
     formatted = [
         {
@@ -585,7 +596,7 @@ def get_hourly_analytics(
         }
         for r in result
     ]
-    
+
     return formatted
 
 # 📥 Export traffic data to CSV
@@ -593,15 +604,15 @@ def get_hourly_analytics(
 def export_csv(
     start_date: str = None,
     end_date: str = None,
-    user = Depends(require_role(["admin", "analyst"]))
+    user = Depends(require_role(["admin", "public", "operator", "analyst"]))
 ):
     from io import StringIO
     from datetime import datetime, timedelta
-    
+
     db = get_db()
     records_col = db.traffic_records
     roads_col = db.roads
-    
+
     # Parse dates
     try:
         start = datetime.fromisoformat(start_date) if start_date else datetime.utcnow() - timedelta(days=7)
@@ -609,31 +620,31 @@ def export_csv(
     except:
         start = datetime.utcnow() - timedelta(days=7)
         end = datetime.utcnow()
-    
+
     # Query records in date range
     records = list(records_col.find({
         "timestamp": {"$gte": start, "$lte": end}
     }).sort("timestamp", -1))
-    
+
     # Create road mapping
     roads = list(roads_col.find())
     road_map = {str(r["_id"]): r["name"] for r in roads}
-    
+
     # Build CSV
     csv_buffer = StringIO()
     csv_buffer.write("Timestamp,Road,Vehicle Count,Average Speed (km/h),Congestion Level\n")
-    
+
     for record in records:
         timestamp = record["timestamp"].isoformat()
         road_name = road_map.get(record["road_id"], "Unknown")
         vehicle_count = record["vehicle_count"]
         avg_speed = round(record["average_speed"], 2)
         congestion = record["congestion_level"]
-        
+
         csv_buffer.write(f'{timestamp},"{road_name}",{vehicle_count},{avg_speed},{congestion}\n')
-    
+
     csv_content = csv_buffer.getvalue()
-    
+
     return {
         "filename": f"traffic_report_{start.date()}_to_{end.date()}.csv",
         "content": csv_content,
@@ -645,14 +656,14 @@ def export_csv(
 def get_export_summary(
     start_date: str = None,
     end_date: str = None,
-    user = Depends(require_role(["admin", "analyst"]))
+    user = Depends(require_role(["admin", "public", "operator", "analyst"]))
 ):
     from datetime import datetime, timedelta
-    
+
     db = get_db()
     records_col = db.traffic_records
     roads_col = db.roads
-    
+
     # Parse dates
     try:
         start = datetime.fromisoformat(start_date) if start_date else datetime.utcnow() - timedelta(days=7)
@@ -660,7 +671,7 @@ def get_export_summary(
     except:
         start = datetime.utcnow() - timedelta(days=7)
         end = datetime.utcnow()
-    
+
     pipeline = [
         {
             "$match": {
@@ -684,14 +695,33 @@ def get_export_summary(
                     "$sum": {
                         "$cond": [{"$eq": ["$congestion_level", "Medium"]}, 1, 0]
                     }
+                },
+                "low_congestion_count": {
+                    "$sum": {
+                        "$cond": [{"$eq": ["$congestion_level", "Low"]}, 1, 0]
+                    }
+                },
+                "incident_count": {
+                    "$sum": {
+                        "$cond": [
+                            {
+                                "$and": [
+                                    {"$ne": ["$incident_type", None]},
+                                    {"$ne": ["$incident_type", "none"]}
+                                ]
+                            },
+                            1,
+                            0
+                        ]
+                    }
                 }
             }
         }
     ]
-    
+
     result = list(records_col.aggregate(pipeline))
     total_roads = roads_col.count_documents({})
-    
+
     if not result:
         return {
             "date_range": f"{start.date()} to {end.date()}",
@@ -702,12 +732,17 @@ def get_export_summary(
             "min_speed": 0,
             "max_speed": 0,
             "high_congestion_pct": 0,
-            "medium_congestion_pct": 0
+            "medium_congestion_pct": 0,
+            "low_congestion_pct": 0,
+            "incident_count": 0,
+            "avg_incidents_per_day": 0
         }
-    
+
     data = result[0]
     total_records = data["total_records"]
-    
+    days = max(1, (end.date() - start.date()).days + 1)
+    incident_count = int(data.get("incident_count", 0))
+
     return {
         "date_range": f"{start.date()} to {end.date()}",
         "total_roads": total_roads,
@@ -717,5 +752,8 @@ def get_export_summary(
         "min_speed": round(data["min_speed"], 2),
         "max_speed": round(data["max_speed"], 2),
         "high_congestion_pct": round((data["high_congestion_count"] / total_records * 100) if total_records > 0 else 0, 1),
-        "medium_congestion_pct": round((data["medium_congestion_count"] / total_records * 100) if total_records > 0 else 0, 1)
+        "medium_congestion_pct": round((data["medium_congestion_count"] / total_records * 100) if total_records > 0 else 0, 1),
+        "low_congestion_pct": round((data["low_congestion_count"] / total_records * 100) if total_records > 0 else 0, 1),
+        "incident_count": incident_count,
+        "avg_incidents_per_day": round(incident_count / days, 2)
     }

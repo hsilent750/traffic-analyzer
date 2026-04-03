@@ -188,7 +188,7 @@ export default function TrafficMap({ token, onAlert }) {
     return byRoad;
   }, [records]);
 
-  const incidentPoints = useMemo(() => {
+  const allIncidentPoints = useMemo(() => {
     const fromRoads = roads
       .filter((r) => parseLocation(r.location))
       .map((r) => {
@@ -202,7 +202,7 @@ export default function TrafficMap({ token, onAlert }) {
           ts: status?.ts || 0,
         };
       })
-      .filter((i) => i.pos && visibleTypes[i.type]);
+      .filter((i) => i.pos);
 
     const fromIncidents = (incidents || [])
       .map((inc) => ({
@@ -214,10 +214,15 @@ export default function TrafficMap({ token, onAlert }) {
         ts: inc.timestamp ? new Date(inc.timestamp).getTime() : 0,
         description: inc.description,
       }))
-      .filter((i) => i.pos && visibleTypes[i.type]);
+      .filter((i) => i.pos);
 
     return [...fromRoads, ...fromIncidents];
-  }, [roads, roadStatus, incidents, visibleTypes]);
+  }, [roads, roadStatus, incidents]);
+
+  const incidentPoints = useMemo(
+    () => allIncidentPoints.filter((i) => visibleTypes[i.type]),
+    [allIncidentPoints, visibleTypes]
+  );
 
   const findRoute = useCallback(async () => {
     if (!start || !end) {
@@ -242,12 +247,14 @@ export default function TrafficMap({ token, onAlert }) {
       for (const r of routes) {
         const coords =
           r.geometry?.coordinates?.map(([lng, lat]) => [lat, lng]) || [];
-        const incidents = countIncidentsAlongRoute(coords, incidentPoints);
-        const score =
-          (incidents.accident || 0) * 4 +
-          (incidents.High || 0) * 3 +
-          (incidents.police_check || 0) * 2 +
-          (incidents.Medium || 0) * 1;
+        const incidents = countIncidentsAlongRoute(coords, allIncidentPoints);
+        const incidentPenalty =
+          (incidents.accident || 0) * 1000 +
+          (incidents.High || 0) * 500 +
+          (incidents.police_check || 0) * 400 +
+          (incidents.Medium || 0) * 200 +
+          (incidents.Low || 0) * 50;
+        const score = incidentPenalty + (r.duration || 0) / 10;
         if (score < bestScore) {
           bestScore = score;
           best = {
@@ -268,7 +275,7 @@ export default function TrafficMap({ token, onAlert }) {
           incidents: countIncidentsAlongRoute(
             routes[0]?.geometry?.coordinates?.map(([lng, lat]) => [lat, lng]) ||
               [],
-            incidentPoints
+            allIncidentPoints
           ),
         }
       );
@@ -303,7 +310,13 @@ export default function TrafficMap({ token, onAlert }) {
       if (!nearest)
         throw new Error('No nearby road found to associate incident');
 
-      // create an incident with exact coordinates
+      // If the user has clicked far from the road center, snap incident to road location precisely
+      const incidentPos =
+        nearestDist > 1.0 && parseLocation(nearest.location)
+          ? parseLocation(nearest.location)
+          : pendingIncidentPos;
+
+      // create an incident with coordinates (road-snapped if necessary)
       const res = await fetch(getApiUrl('/traffic/incidents'), {
         method: 'POST',
         headers: {
@@ -311,10 +324,10 @@ export default function TrafficMap({ token, onAlert }) {
           Authorization: `Bearer ${tokenLocal}`,
         },
         body: JSON.stringify({
-          latitude: pendingIncidentPos[0],
-          longitude: pendingIncidentPos[1],
+          latitude: incidentPos[0],
+          longitude: incidentPos[1],
           incident_type: pendingIncidentType,
-          description: `Reported near ${nearest.name} (approx ${nearestDist.toFixed(2)} km)`,
+          description: `Reported near ${nearest.name} (approx ${nearestDist.toFixed(2)} km from click)`,
         }),
       });
 

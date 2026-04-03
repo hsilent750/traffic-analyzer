@@ -91,7 +91,10 @@
   font-size: 0.9rem;
   font-weight: 600;
   cursor: pointer;
-  transition: background 0.2s ease, border-color 0.2s ease, transform 0.1s ease;
+  transition:
+    background 0.2s ease,
+    border-color 0.2s ease,
+    transform 0.1s ease;
 }
 
 .analytics-back-btn:hover {
@@ -399,6 +402,69 @@
   }
 }
 
+/* Print Styles */
+@media print {
+  .analytics-dashboard-container {
+    background: white !important;
+    padding: 1rem !important;
+    color: black !important;
+  }
+
+  .analytics-header {
+    background: white !important;
+    box-shadow: none !important;
+    border-bottom: 2px solid #333 !important;
+    margin-bottom: 1rem !important;
+  }
+
+  .analytics-header h1 {
+    color: black !important;
+    font-size: 1.8rem !important;
+  }
+
+  .analytics-controls {
+    display: none !important;
+  }
+
+  .chart-section {
+    page-break-inside: avoid;
+    margin-bottom: 2rem !important;
+  }
+
+  .chart-container {
+    height: 400px !important;
+    margin-bottom: 1rem !important;
+  }
+
+  .analytics-insights-section {
+    background: white !important;
+    box-shadow: none !important;
+    border: 1px solid #ccc !important;
+    margin-top: 2rem !important;
+  }
+
+  .analytics-insight-card {
+    background: #f9f9f9 !important;
+    color: black !important;
+    border-left: 4px solid #333 !important;
+  }
+
+  /* Hide navigation and other UI elements */
+  nav,
+  .sidebar,
+  .footer,
+  button,
+  .btn,
+  .analytics-controls {
+    display: none !important;
+  }
+
+  /* Ensure charts are visible */
+  .recharts-wrapper {
+    margin: 0 auto !important;
+  }
+}
+
 .analytics-dashboard-container > div {
   animation: slideIn 0.5s ease-out;
 }
@@ -467,7 +533,8 @@
 
 /* Loading Animation */
 @keyframes pulse {
-  0%, 100% {
+  0%,
+  100% {
     opacity: 1;
   }
   50% {
